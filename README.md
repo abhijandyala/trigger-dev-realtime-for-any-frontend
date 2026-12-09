@@ -10,9 +10,9 @@ asks for realtime outside React.
 SvelteKit browser build failure. This project starts with a transport that can
 pass a strict browser bundle check.
 
-**Milestones 1 and 2 of 5:** browser-safe transport, token refresh, run/tag/batch
-subscriptions, core import audit and CI. Streams, task triggering, Svelte/Vue
-adapters and full example apps remain later milestones.
+**Milestones 1 through 3 of 5:** browser-safe transport, token refresh, run/tag/batch
+subscriptions, resumable streams, public-token task triggering, core import audit
+and CI. Svelte/Vue adapters and full example apps remain later milestones.
 
 ## Setup
 
@@ -136,6 +136,111 @@ retry after a terminal error. Clients sharing the same refresher deduplicate
 concurrent mints. Abort stops waiting without cancelling another subscriber's
 shared mint. Other HTTP and network failures are terminal in this release.
 
+### Streams
+
+Read a named stream using a public token scoped to its run. A fresh subscription
+replays existing parts, including parts written before the browser connected.
+The callback receives each part; updates and iteration receive accumulated,
+immutable array snapshots.
+
+```ts
+const stream = client.subscribeToStream<string>("run_your_run_id", "text", {
+  startIndex: 0, // default: beginning; a positive index sends index - 1 as the cursor
+  timeoutInSeconds: 60, // forwarded to the server as Timeout-Seconds
+  throttleInMs: 25, // minimum interval between part notifications
+  onPart: (part) => console.log("New part:", part),
+  onUpdate: (parts) => console.log(parts.join("")),
+  onError: console.error,
+});
+// Alternatively: for await (const parts of stream) { ... }
+// stream.unsubscribe();
+```
+
+Both v1 SSE messages and v2 batches are supported. Broken connections retry up to
+three consecutive times with 100/200/400 ms backoff. Each successfully delivered
+record resets that counter. Reconnect sends `Last-Event-ID`, preserving order,
+and deduplicates overlapping records within a bounded 5,000-id window. A clean
+HTTP stream EOF means completion. HTTP failures are terminal after the same
+single auth-refresh allowance used by run subscriptions. Application callback
+errors are terminal and never retried. Throttling applies backpressure rather
+than dropping parts; abort cancels throttle and retry waits. Accumulated arrays
+retain the stream history for this subscription; unsubscribe when it is no longer
+needed. Start-index, throttle and timeout values must be finite and non-negative.
+
+### Runs with streams
+
+```ts
+const combined = client.subscribeToRunWithStreams<
+  typeof progressTask,
+  { text: string }
+>("run_your_run_id", {
+  streamOptions: { throttleInMs: 25 },
+  onUpdate(update) {
+    console.log(update.run.status, update.streams.text?.join(""));
+    if (update.type === "text") console.log(update.chunk);
+  },
+  onError: console.error,
+});
+// combined.unsubscribe();
+```
+
+This follows core's `RunWithStreamsResult` event shape (`type: "run"` or the
+stream key, plus `chunk` for stream events), with a `streams` snapshot of part
+arrays. The type is defined locally because core's public barrel does not export
+it. Stream keys are discovered from `run.realtimeStreams`, once per key. When
+the run finishes, discovered streams drain to EOF before `onComplete` fires,
+so late subscribers still receive historical parts. Run and stream callbacks
+are serialized. Abort, unsubscribe or any terminal child error closes all feeds.
+The stream key `run` is reserved for run events.
+
+### Trigger tasks in the browser
+
+Mint a task-specific trigger token on your authenticated server endpoint:
+
+```ts
+// Server only, with TRIGGER_SECRET_KEY configured.
+import { auth } from "@trigger.dev/sdk";
+const accessToken = await auth.createTriggerPublicToken("progress", {
+  expirationTime: "15m",
+});
+// Return { accessToken } only after authorizing this user to trigger this task.
+```
+
+Then use that token in the browser. Trigger tokens are single-use by default;
+obtain a new one for each submission.
+
+```ts
+import type { progressTask } from "../trigger/progress";
+
+const response = await fetch("/api/trigger-task-token", { method: "POST" });
+if (!response.ok) throw new Error("Unable to obtain a trigger token");
+const { accessToken } = await response.json();
+const triggerClient = createRealtimeClient({ accessToken });
+const handle = await triggerClient.triggerTask<typeof progressTask>(
+  "progress", { name: "Ada" }, { idempotencyKey: crypto.randomUUID() }
+);
+console.log(handle.id, handle.publicAccessToken);
+
+// On a separate submission with a fresh trigger token, use the combined helper:
+// const { handle, subscription } = await triggerClient.triggerAndSubscribe<
+//   typeof progressTask
+// >("progress", { name: "Ada" }, {}, { onUpdate: console.log, onError: console.error });
+```
+
+`triggerTask` returns `{ id, taskIdentifier, publicAccessToken? }`. It sends the
+same string/SuperJSON payload packets as the React trigger hook. Its browser
+options are `idempotencyKey` (explicit string), `queue`, `version`, `delay`, `ttl`,
+`tags`, `maxAttempts`, `metadata`, `maxDuration` and `signal`.
+A POST is never retried after a network error, since it may have started a run.
+An explicit 401/403 permits one configured token refresh.
+
+`triggerAndSubscribe` returns `{ handle, subscription }` and uses the response's
+`x-trigger-jwt` run read token in a separate client. It requires that header and
+never uses the trigger-only credential for reads. Its read client has no token
+refresher: for long runs, use `handle.id` with a client whose server endpoint can
+mint replacement run read tokens. The helper's fourth argument accepts the usual
+single-run subscription callbacks, signal and skip options.
+
 ### Raw connection
 
 The milestone 1 API remains available: `openRunConnection(runId, { signal,
@@ -158,6 +263,11 @@ class. Raw connections allow one auth refresh per request.
    Use `previewBranch` if the run belongs to a preview environment.
 4. Try the tag/batch snippet with appropriate read scopes, then abort its controller
    while a live request is waiting and observe cancellation.
+5. Subscribe to a task's named stream after it has already written parts. Confirm
+   history arrives, then interrupt the network and restore it to observe resume.
+6. Expose the trigger-token endpoint above, call `triggerAndSubscribe` with a fresh
+   token, and watch the returned run complete. The automated loopback tests force
+   a socket drop for v1/v2 streams and verify trigger-to-read token handoff.
    Full live-update example apps arrive in milestone 5.
 
 A Cloud smoke test requires your own project and tokens and is not part of the

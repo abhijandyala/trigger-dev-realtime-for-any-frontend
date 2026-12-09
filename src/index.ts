@@ -1,3 +1,10 @@
+import SuperJSON from "superjson";
+import { subscribeToStream, type StreamOptions } from "./stream.js";
+import {
+  subscribeToRunWithStreams,
+  type RunWithStreamsOptions,
+  type RunWithStreamsUpdate,
+} from "./runWithStreams.js";
 import { RealtimeApiError } from "./errors.js";
 import {
   subscribe,
@@ -5,7 +12,14 @@ import {
   type TagSubscriptionOptions,
   type RealtimeSubscription,
 } from "./subscription.js";
-import type { AnyTask, TaskRunShape, RealtimeRunSkipColumns } from "@trigger.dev/core/v3";
+import type {
+  AnyTask,
+  TaskRunShape,
+  RealtimeRunSkipColumns,
+  TaskIdentifier,
+  TaskPayload,
+  TriggerOptions,
+} from "@trigger.dev/core/v3";
 import {
   refreshAccessTokenOnce,
   waitForAccessToken,
@@ -38,7 +52,53 @@ export interface OpenRunConnectionOptions {
   query?: URLSearchParams;
 }
 
+export type { StreamOptions } from "./stream.js";
+export type {
+  RunWithStreamsOptions,
+  RunWithStreamsUpdate,
+  RunWithStreamsResult,
+} from "./runWithStreams.js";
+
+/** Browser subset of trigger options. Idempotency keys are explicit strings. */
+export type BrowserTriggerOptions = Pick<
+  TriggerOptions,
+  "delay" | "ttl" | "tags" | "maxAttempts" | "metadata" | "maxDuration" | "version" | "queue"
+> & { idempotencyKey?: string; signal?: AbortSignal };
+
+export interface TriggerHandle<TTask extends AnyTask> {
+  id: string;
+  publicAccessToken?: string;
+  taskIdentifier: TaskIdentifier<TTask>;
+}
+
 export interface RealtimeClient {
+  subscribeToStream<T = unknown>(
+    runId: string,
+    streamKey: string,
+    options?: StreamOptions<T>
+  ): RealtimeSubscription<readonly T[]>;
+  subscribeToRunWithStreams<
+    TTask extends AnyTask = AnyTask,
+    TStreams extends Record<string, unknown> = Record<string, unknown>,
+  >(
+    runId: string,
+    options?: RunWithStreamsOptions<TTask, TStreams>
+  ): RealtimeSubscription<RunWithStreamsUpdate<TTask, TStreams>>;
+  triggerTask<TTask extends AnyTask = AnyTask>(
+    taskId: TaskIdentifier<TTask>,
+    payload: TaskPayload<TTask>,
+    options?: BrowserTriggerOptions
+  ): Promise<TriggerHandle<TTask>>;
+  triggerAndSubscribe<TTask extends AnyTask = AnyTask>(
+    taskId: TaskIdentifier<TTask>,
+    payload: TaskPayload<TTask>,
+    options?: BrowserTriggerOptions,
+    subscriptionOptions?: SubscriptionOptions<TaskRunShape<TTask>>
+  ): Promise<{
+    handle: TriggerHandle<TTask>;
+    subscription: RealtimeSubscription<TaskRunShape<TTask>>;
+  }>;
+
   subscribeToRun<TTask extends AnyTask = AnyTask>(
     runId: string,
     options?: SubscriptionOptions<TaskRunShape<TTask>>
@@ -85,18 +145,20 @@ export function createRealtimeClient(options: RealtimeClientOptions): RealtimeCl
   async function request(
     url: string | URL,
     signal?: AbortSignal,
-    refreshBudget?: { used: boolean }
+    refreshBudget?: { used: boolean },
+    init: RequestInit = {}
   ): Promise<Response> {
     const connect = (token: string) => {
       signal?.throwIfAborted();
       const headers = new Headers({
+        ...Object.fromEntries(new Headers(init.headers)),
         Authorization: `Bearer ${token}`,
         "trigger-version": "4.9.0",
         "x-trigger-electric-version": "1.0.0-beta.1",
         "x-trigger-api-version": "2025-07-16",
       });
       if (previewBranch) headers.set("x-trigger-branch", previewBranch);
-      return fetch(url, { headers, ...(signal ? { signal } : {}) });
+      return fetch(url, { ...init, headers, ...(signal ? { signal } : {}) });
     };
     const attemptedToken = accessToken;
     let response = await connect(attemptedToken);
@@ -143,7 +205,75 @@ export function createRealtimeClient(options: RealtimeClientOptions): RealtimeCl
     return encodeURIComponent(value);
   }
 
-  return {
+  const client: RealtimeClient = {
+    subscribeToStream: (runId, streamKey, streamOptions = {}) => {
+      const url = `${base}/realtime/v1/streams/${identifier(runId, "runId")}/${identifier(streamKey, "streamKey")}`;
+      const budget = { used: false };
+      return subscribeToStream(
+        (signal, headers) => request(url, signal, budget, { headers }),
+        streamOptions
+      );
+    },
+    subscribeToRunWithStreams: (runId, streamOptions = {}) =>
+      subscribeToRunWithStreams(client, runId, streamOptions),
+    async triggerTask(taskId, payload, triggerOptions = {}) {
+      const { signal, queue, version, ...rest } = triggerOptions;
+      const packet =
+        payload === undefined
+          ? { payloadType: "application/json" }
+          : typeof payload === "string"
+            ? { payload, payloadType: "text/plain" }
+            : { payload: SuperJSON.stringify(payload), payloadType: "application/super+json" };
+      // Never retry a POST after a network failure: the task may already have started.
+      const response = await request(
+        `${base}/api/v1/tasks/${identifier(taskId, "taskId")}/trigger`,
+        signal,
+        { used: false },
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            payload: packet.payload,
+            options: {
+              ...rest,
+              payloadType: packet.payloadType,
+              ...(queue ? { queue: { name: queue } } : {}),
+              ...(version ? { lockToVersion: version } : {}),
+            },
+          }),
+        }
+      );
+      if (!response.ok) {
+        await response.body?.cancel();
+        throw new RealtimeApiError(response.status);
+      }
+      const data = (await response.json()) as { id?: unknown };
+      if (typeof data.id !== "string" || !data.id.trim())
+        throw new Error("Invalid trigger response");
+      const token = response.headers.get("x-trigger-jwt");
+      return {
+        id: data.id,
+        taskIdentifier: taskId,
+        ...(token ? { publicAccessToken: token } : {}),
+      };
+    },
+    async triggerAndSubscribe(taskId, payload, triggerOptions = {}, subscriptionOptions = {}) {
+      const handle = await client.triggerTask(taskId, payload, triggerOptions);
+      if (!handle.publicAccessToken)
+        throw new Error("Trigger response did not include a run read token");
+      const reader = createRealtimeClient({
+        accessToken: handle.publicAccessToken,
+        baseURL: base,
+        ...(previewBranch ? { previewBranch } : {}),
+      });
+      return {
+        handle,
+        subscription: reader.subscribeToRun(handle.id, {
+          ...(triggerOptions.signal ? { signal: triggerOptions.signal } : {}),
+          ...subscriptionOptions,
+        }),
+      };
+    },
     subscribeToRun: (runId, subscriptionOptions = {}) =>
       subscription(`runs/${identifier(runId, "runId")}`, subscriptionOptions, true),
     subscribeToRunsWithTag: (tag, subscriptionOptions = {}) => {
@@ -168,4 +298,5 @@ export function createRealtimeClient(options: RealtimeClientOptions): RealtimeCl
       return response;
     },
   };
+  return client;
 }

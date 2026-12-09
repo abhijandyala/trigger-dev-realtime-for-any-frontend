@@ -23,3 +23,39 @@ it("preserves task inference across all subscription entry points", () => {
     subscription.unsubscribe();
   }
 });
+
+it("types stream parts, merged updates and trigger payloads from type-only tasks", () => {
+  const client = createRealtimeClient({ accessToken: "public_test" });
+  const signal = AbortSignal.abort();
+  client.subscribeToStream<string>("run_1", "text", {
+    signal,
+    onPart(part) {
+      expectTypeOf(part).toEqualTypeOf<string>();
+    },
+    onUpdate(parts) {
+      expectTypeOf(parts).toEqualTypeOf<readonly string[]>();
+    },
+  });
+  client.subscribeToRunWithStreams<typeof progressTask, { text: string }>("run_1", {
+    signal,
+    onUpdate(update) {
+      expectTypeOf(update.run.payload).toEqualTypeOf<{ name: string }>();
+      expectTypeOf(update.streams.text).toEqualTypeOf<readonly string[] | undefined>();
+      if (update.type === "text") expectTypeOf(update.chunk).toEqualTypeOf<string>();
+    },
+  });
+  // Compile-only: prevent network activity while checking call-site constraints.
+  const checkTrigger = () => {
+    void client.triggerTask<typeof progressTask>("progress", { name: "Ada" });
+    // @ts-expect-error Payload must match the task.
+    void client.triggerTask<typeof progressTask>("progress", { other: true });
+    // @ts-expect-error Task identifier must match the task.
+    void client.triggerTask<typeof progressTask>("other", { name: "Ada" });
+    void client
+      .triggerAndSubscribe<typeof progressTask>("progress", { name: "Ada" })
+      .then(({ subscription }) => {
+        expectTypeOf(subscription).toExtend<AsyncIterable<TaskRunShape<typeof progressTask>>>();
+      });
+  };
+  void checkTrigger;
+});

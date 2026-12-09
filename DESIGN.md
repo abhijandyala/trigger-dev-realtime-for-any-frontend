@@ -92,7 +92,7 @@ Milestone 2 adds run, tag and batch subscriptions over the same authenticated
 request boundary. The run feed is Electric JSON long polling, not SSE. Tests use
 an actual loopback HTTP server with Electric headers, chunked snapshots, partial
 updates and live polls. Reusing the upstream stream-SSE fixtures would test the
-wrong protocol. Stream SSE resume and task triggering remain milestone 3.
+wrong protocol. Milestone 3 adds stream SSE resume and public-token task triggering.
 Adapters and full examples remain milestones 4 and 5. No Cloud end-to-end test
 has been run.
 
@@ -133,6 +133,46 @@ budget per HTTP request. Refresh preserves the Electric URL/cursor and uses the
 milestone 1 shared mint ownership. Terminal HTTP errors retain core's structural
 `TriggerApiError` name. Electric network backoff is disabled for this milestone:
 network and other HTTP failures surface to the consumer immediately, preserving
-the transport's existing explicit retry policy. Stream reconnection remains a
-separate milestone 3 concern. Tests also verify 409 shape rotation, packet
+the transport's existing explicit retry policy. Stream reconnection has its own milestone 3 retry policy. Tests also verify 409 shape rotation, packet
 handling, callback failures and compile-time task inference.
+
+
+## Streams and public triggering
+
+Milestone 3 extends the HTTP fallback using the public
+`/realtime/v1/streams/:runId/:streamKey` and
+`/api/v1/tasks/:taskId/trigger` endpoints. It still imports only core types.
+`eventsource-parser` is a direct runtime dependency, matching core's parser,
+so split UTF-8 chunks, CRLF, multiline events and SSE framing are not reimplemented.
+Both core 4.9 stream formats are decoded: v1 JSON-or-text events and v2 batch
+records containing JSON `{ data, id }` envelopes. S2 command records advance
+the cursor without emitting application parts.
+
+Stream reads retry transport failures with bounded exponential backoff, resuming
+from the last delivered record. Clean EOF completes; HTTP, malformed-payload and
+application callback failures are terminal. Each stream shares one auth refresh
+budget across reconnects. An overlap window of 5,000 event/record IDs prevents
+replayed parts from appearing twice. Stream snapshots accumulate all delivered
+parts. The throttle helper follows the React queue's ordered notification goal,
+but uses awaited, abortable pacing instead of detached scheduled flushes. This
+applies backpressure and guarantees no pending final flush is lost on EOF.
+
+The merged subscription emits core-style discriminated run/part events with
+additional accumulated `streams` arrays. Core's `RunWithStreamsResult` is not
+exported from the public v3 barrel, so its small type is mirrored locally. Child
+streams are discovered from run rows and start from history, including after a
+completed run's initial snapshot. Completion waits for all discovered streams;
+a failure or user cancellation closes all children. Serialized notification
+promises preserve callback ordering without parallel callback execution.
+
+Trigger payloads match the React hook's string and SuperJSON packet encoding.
+The intentionally limited browser options accept explicit idempotency strings,
+not server helpers that require crypto imports. Queue names and version options
+map to API `queue.name` and `lockToVersion`. No automatic network retry is allowed
+for POST because a disconnected response can hide an accepted trigger. A trigger
+handle uses the server's `x-trigger-jwt` header; the submit-and-subscribe helper
+creates an isolated read client with that token. Missing read tokens cause a clear
+helper error, while trigger-only use can still return the run ID. The helper does
+not attach the trigger-token refresher to the read client, since those scopes
+have different owners. Long-lived read token renewal uses an explicitly configured
+read client. Tests use loopback servers, not Trigger.dev Cloud credentials.

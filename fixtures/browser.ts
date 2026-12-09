@@ -31,3 +31,24 @@ globalThis.addEventListener("trigger-subscriptions-demo", () => {
     { once: true }
   );
 });
+
+globalThis.addEventListener("trigger-streams-demo", () => {
+  const stream = client.subscribeToStream<string>("run_demo", "text", {
+    onPart: (part) => console.log(part),
+  });
+  const merged = client.subscribeToRunWithStreams("run_demo", {
+    onUpdate: (update) => console.log(update.streams),
+  });
+  void client.triggerTask("progress", { name: "Ada" });
+  void client
+    .triggerAndSubscribe("progress", { name: "Ada" })
+    .then(({ subscription }) => subscription.unsubscribe());
+  globalThis.addEventListener(
+    "pagehide",
+    () => {
+      stream.unsubscribe();
+      merged.unsubscribe();
+    },
+    { once: true }
+  );
+});
