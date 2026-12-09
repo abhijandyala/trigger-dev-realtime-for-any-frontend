@@ -15,3 +15,19 @@ const client = createRealtimeClient({
 globalThis.addEventListener("trigger-demo", () => {
   void client.openRunConnection("run_demo").then((response) => response.body?.cancel());
 });
+
+// Exercise the managed APIs as well as the milestone 1 raw connection.
+globalThis.addEventListener("trigger-subscriptions-demo", () => {
+  const subscriptions = [
+    client.subscribeToRun("run_demo", { onUpdate: (run) => console.log(run.status) }),
+    client.subscribeToRunsWithTag("demo", { createdAt: "1h" }),
+    client.subscribeToBatch("batch_demo"),
+  ];
+  globalThis.addEventListener(
+    "pagehide",
+    () => {
+      for (const subscription of subscriptions) subscription.unsubscribe();
+    },
+    { once: true }
+  );
+});

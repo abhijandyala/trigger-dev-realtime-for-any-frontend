@@ -78,7 +78,7 @@ An abort stops waiting without cancelling a shared mint. Failed HTTP responses
 are cancelled before retrying or throwing, and successful bodies belong to the
 caller. No general network retry policy is introduced in this milestone.
 
-## Verification and next boundary
+## Verification and subscription boundary
 
 The browser check bundles a fixture importing the built package by its public
 name, with esbuild's browser platform and no aliases, defines, injected globals,
@@ -88,9 +88,51 @@ imports. Negative tests verify that the guard rejects those references and that
 esbuild rejects prefixed and unprefixed builtins. Transport tests use an actual
 local HTTP server and native fetch.
 
-Milestone 2 will add Electric polling, shape merging, deserialization and the
-callback/async-iterable subscription lifecycle over this connection boundary.
-It must preserve Electric semantics; run updates are not the SSE protocol used
-by per-run streams. Stream SSE resume and task triggering remain milestone 3.
+Milestone 2 adds run, tag and batch subscriptions over the same authenticated
+request boundary. The run feed is Electric JSON long polling, not SSE. Tests use
+an actual loopback HTTP server with Electric headers, chunked snapshots, partial
+updates and live polls. Reusing the upstream stream-SSE fixtures would test the
+wrong protocol. Stream SSE resume and task triggering remain milestone 3.
 Adapters and full examples remain milestones 4 and 5. No Cloud end-to-end test
-has been run for this milestone.
+has been run.
+
+## Subscription implementation
+
+Two runtime dependencies are necessary to avoid maintaining independent copies
+of Electric's wire protocol and SuperJSON's serialization format:
+`@electric-sql/client` (the same public client used by core) owns schema decoding,
+cursor/handle tracking, long polling and 409 shape rotation. `superjson` decodes
+payload/output/metadata without core's Node-only imports. Both are exercised by
+the existing strict browser check. Core remains a type-only peer at `^4.9`.
+The raw connection API remains intact.
+
+The shape layer mirrors `ReadableShapeStream` in core: merge partial updates by
+key, retain pending keys across snapshot pages, and publish each changed key once
+when up to date. Shape rotation clears both rows and pending keys. Deletes remove
+cached rows without emitting a run, matching the run-only output surface. Tag
+and batch subscriptions publish individual runs, leaving presentation sorting to
+the consumer. Each row maps to core's `TaskRunShape`, including status helpers,
+dates, decoded packets, metadata and errors. Offloaded packets use the public
+run-scoped packet URL endpoint with a 404 fallback to core's legacy packet route;
+only the authenticated API requests carry tokens, never the storage download.
+The SuperJSON custom `buffer` type decodes to browser-native `Uint8Array` using
+an isolated serializer instance, without registering globals.
+
+Callbacks and one optional iterator share a single pump. Async update callbacks
+are awaited before iterator delivery. No iterator queue exists for callback-only
+subscriptions; attached iterators have a 1,024-update backlog limit. Subscriptions
+are hot, so iterators must attach synchronously to receive the initial snapshot.
+Abort, repeated unsubscribe, iterator return, completion and terminal errors all
+use one teardown path. It aborts HTTP/packet downloads, detaches the Electric
+subscriber, removes external listeners, clears shape state and wakes readers.
+Single-run completion follows core's `finishedAt` check. Tag and batch feeds
+remain open unless explicitly configured otherwise.
+
+Each subscription gets one auth refresh budget across all polls, not a fresh
+budget per HTTP request. Refresh preserves the Electric URL/cursor and uses the
+milestone 1 shared mint ownership. Terminal HTTP errors retain core's structural
+`TriggerApiError` name. Electric network backoff is disabled for this milestone:
+network and other HTTP failures surface to the consumer immediately, preserving
+the transport's existing explicit retry policy. Stream reconnection remains a
+separate milestone 3 concern. Tests also verify 409 shape rotation, packet
+handling, callback failures and compile-time task inference.

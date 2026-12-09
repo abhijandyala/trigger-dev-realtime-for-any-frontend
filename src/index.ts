@@ -1,12 +1,25 @@
-import type { RealtimeRunSkipColumns } from "@trigger.dev/core/v3";
+import { RealtimeApiError } from "./errors.js";
+import {
+  subscribe,
+  type SubscriptionOptions,
+  type TagSubscriptionOptions,
+  type RealtimeSubscription,
+} from "./subscription.js";
+import type { AnyTask, TaskRunShape, RealtimeRunSkipColumns } from "@trigger.dev/core/v3";
 import {
   refreshAccessTokenOnce,
   waitForAccessToken,
   type RefreshAccessToken,
 } from "./refreshAccessToken.js";
 
+export { RealtimeApiError } from "./errors.js";
 export type { RefreshAccessToken } from "./refreshAccessToken.js";
-export type { RealtimeRunSkipColumns } from "@trigger.dev/core/v3";
+export type {
+  SubscriptionOptions,
+  TagSubscriptionOptions,
+  RealtimeSubscription,
+} from "./subscription.js";
+export type { TaskRunShape, RealtimeRunSkipColumns } from "@trigger.dev/core/v3";
 
 export interface RealtimeClientOptions {
   /** A scoped public token minted by your server, never a secret API key. */
@@ -26,23 +39,24 @@ export interface OpenRunConnectionOptions {
 }
 
 export interface RealtimeClient {
+  subscribeToRun<TTask extends AnyTask = AnyTask>(
+    runId: string,
+    options?: SubscriptionOptions<TaskRunShape<TTask>>
+  ): RealtimeSubscription<TaskRunShape<TTask>>;
+  subscribeToRunsWithTag<TTask extends AnyTask = AnyTask>(
+    tag: string | string[],
+    options?: TagSubscriptionOptions<TaskRunShape<TTask>>
+  ): RealtimeSubscription<TaskRunShape<TTask>>;
+  subscribeToBatch<TTask extends AnyTask = AnyTask>(
+    batchId: string,
+    options?: SubscriptionOptions<TaskRunShape<TTask>>
+  ): RealtimeSubscription<TaskRunShape<TTask>>;
   /**
    * Open the raw Electric run feed. The caller owns and must consume or cancel
-   * response.body. Parsing, polling and run subscriptions are a separate layer.
+   * response.body. For parsed, managed updates use subscribeToRun instead.
    * Retries authentication once on 401/403 when a refresher is configured.
    */
   openRunConnection(runId: string, options?: OpenRunConnectionOptions): Promise<Response>;
-}
-
-export class RealtimeApiError extends Error {
-  readonly status: number;
-
-  constructor(status: number) {
-    super(`Trigger.dev realtime request failed (${status})`);
-    // Matches core's structural auth-error contract without importing its barrel.
-    this.name = "TriggerApiError";
-    this.status = status;
-  }
 }
 
 function validateToken(token: string): string {
@@ -68,46 +82,85 @@ export function createRealtimeClient(options: RealtimeClientOptions): RealtimeCl
   const base = baseURL.href.replace(/\/+$/, "");
   const { previewBranch, refreshAccessToken } = options;
 
+  async function request(
+    url: string | URL,
+    signal?: AbortSignal,
+    refreshBudget?: { used: boolean }
+  ): Promise<Response> {
+    const connect = (token: string) => {
+      signal?.throwIfAborted();
+      const headers = new Headers({
+        Authorization: `Bearer ${token}`,
+        "trigger-version": "4.9.0",
+        "x-trigger-electric-version": "1.0.0-beta.1",
+        "x-trigger-api-version": "2025-07-16",
+      });
+      if (previewBranch) headers.set("x-trigger-branch", previewBranch);
+      return fetch(url, { headers, ...(signal ? { signal } : {}) });
+    };
+    const attemptedToken = accessToken;
+    let response = await connect(attemptedToken);
+    if (
+      (response.status === 401 || response.status === 403) &&
+      refreshAccessToken &&
+      !refreshBudget?.used
+    ) {
+      if (refreshBudget) refreshBudget.used = true;
+      await response.body?.cancel();
+      signal?.throwIfAborted();
+      if (accessToken === attemptedToken) {
+        accessToken = validateToken(
+          await waitForAccessToken(refreshAccessTokenOnce(refreshAccessToken), signal)
+        );
+      }
+      response = await connect(accessToken);
+    }
+    return response;
+  }
+
+  function subscription<TTask extends AnyTask>(
+    path: string,
+    subscriptionOptions: TagSubscriptionOptions<TaskRunShape<TTask>>,
+    stopOnCompletion: boolean,
+    query = new URLSearchParams()
+  ) {
+    const url = new URL(`${base}/realtime/v1/${path}`);
+    if (subscriptionOptions.skipColumns)
+      query.set("skipColumns", subscriptionOptions.skipColumns.join(","));
+    url.search = query.toString();
+    // One refresh per subscription, including subsequent live polls.
+    const refreshBudget = { used: false };
+    return subscribe<TTask>(
+      url.href,
+      (input, signal) => request(input, signal, refreshBudget),
+      subscriptionOptions,
+      stopOnCompletion
+    );
+  }
+
+  function identifier(value: string, kind: string): string {
+    if (!value.trim()) throw new Error(`Missing ${kind}`);
+    return encodeURIComponent(value);
+  }
+
   return {
+    subscribeToRun: (runId, subscriptionOptions = {}) =>
+      subscription(`runs/${identifier(runId, "runId")}`, subscriptionOptions, true),
+    subscribeToRunsWithTag: (tag, subscriptionOptions = {}) => {
+      const tags = Array.isArray(tag) ? tag : [tag];
+      if (!tags.length || tags.some((value) => !value.trim())) throw new Error("Missing tag");
+      const query = new URLSearchParams({ tags: tags.join(",") });
+      if (subscriptionOptions.createdAt) query.set("createdAt", subscriptionOptions.createdAt);
+      return subscription("runs", subscriptionOptions, false, query);
+    },
+    subscribeToBatch: (batchId, subscriptionOptions = {}) =>
+      subscription(`batches/${identifier(batchId, "batchId")}`, subscriptionOptions, false),
     async openRunConnection(runId, connectionOptions = {}) {
-      if (!runId.trim()) throw new Error("Missing runId");
-      const url = new URL(`${base}/realtime/v1/runs/${encodeURIComponent(runId)}`);
+      const url = new URL(`${base}/realtime/v1/runs/${identifier(runId, "runId")}`);
       url.search = new URLSearchParams(connectionOptions.query).toString();
-      if (connectionOptions.skipColumns) {
+      if (connectionOptions.skipColumns)
         url.searchParams.set("skipColumns", connectionOptions.skipColumns.join(","));
-      }
-
-      const connect = (token: string) => {
-        connectionOptions.signal?.throwIfAborted();
-        const headers = new Headers({
-          Authorization: `Bearer ${token}`,
-          "trigger-version": "4.9.0",
-          "x-trigger-electric-version": "1.0.0-beta.1",
-          "x-trigger-api-version": "2025-07-16",
-        });
-        if (previewBranch) headers.set("x-trigger-branch", previewBranch);
-        return fetch(url, {
-          headers,
-          ...(connectionOptions.signal ? { signal: connectionOptions.signal } : {}),
-        });
-      };
-
-      const attemptedToken = accessToken;
-      let response = await connect(attemptedToken);
-      if ((response.status === 401 || response.status === 403) && refreshAccessToken) {
-        await response.body?.cancel();
-        connectionOptions.signal?.throwIfAborted();
-        // A different connection may have refreshed while this request was in flight.
-        if (accessToken === attemptedToken) {
-          accessToken = validateToken(
-            await waitForAccessToken(
-              refreshAccessTokenOnce(refreshAccessToken),
-              connectionOptions.signal
-            )
-          );
-        }
-        response = await connect(accessToken);
-      }
+      const response = await request(url, connectionOptions.signal);
       if (!response.ok) {
         await response.body?.cancel();
         throw new RealtimeApiError(response.status);
