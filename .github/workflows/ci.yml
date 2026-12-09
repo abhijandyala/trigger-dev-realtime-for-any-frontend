@@ -15,6 +15,9 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build
+      - run: npm run check:size
+      - run: npm run examples:prepare
+      - run: npm run examples:check
+      - run: npm run examples:build
       - run: npm run check:browser
       - run: npm pack --dry-run

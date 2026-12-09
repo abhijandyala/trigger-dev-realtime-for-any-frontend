@@ -33,9 +33,15 @@
     "test": "npm run build && vitest run",
     "lint": "oxlint .",
     "check:browser": "node scripts/check-browser.mjs",
-    "audit:core": "node scripts/audit-core.mjs"
+    "audit:core": "node scripts/audit-core.mjs",
+    "check:size": "node scripts/size-bundles.mjs && size-limit",
+    "examples:prepare": "npm run build && node scripts/prepare-examples.mjs",
+    "examples:check": "npm run check --workspaces --if-present",
+    "examples:build": "npm run build --workspace @realtime-example/sveltekit",
+    "prepack": "npm run build"
   },
   "devDependencies": {
+    "@size-limit/file": "^12.1.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@testing-library/svelte": "^5.4.2",
     "@trigger.dev/core": "4.9.0",
@@ -44,6 +50,7 @@
     "esbuild": "^0.28.2",
     "jsdom": "^29.1.1",
     "oxlint": "^1.0.0",
+    "size-limit": "^12.1.0",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
     "tsup": "^8.5.0",
@@ -71,5 +78,9 @@
     "vue": {
       "optional": true
     }
-  }
+  },
+  "workspaces": [
+    "examples/sveltekit",
+    "examples/trigger"
+  ]
 }

@@ -222,3 +222,37 @@ and private `#process` methods, which that literal identifier guard rejects.
 These framework references require no Node polyfill. Extending the guard to
 whole framework bundles needs a separate policy in milestone 5; the core guard
 has not been relaxed or given aliases, defines, or injected globals.
+
+## Milestone 5: examples and release checks
+
+The examples use public `@trigger.dev/sdk` APIs in a separate Node task worker
+and a SvelteKit token route. The server issues short-lived read tokens scoped
+to an HttpOnly session cookie's tag, plus one-time tokens from a two-task
+allowlist. Both pages share this origin and tag. Secret keys and the OpenAI
+client are confined to server/worker modules; task imports in Svelte are type-only.
+
+Because the package has not been published, `examples:prepare` generates a
+self-contained ESM browser artifact for the vanilla import map. This avoids
+assuming a CDN can resolve an unpublished version. The HTML has no framework
+or page build step; the demo still needs its same-origin token backend.
+
+Size Limit checks three minified, gzip-compressed bundles through package
+exports. All library exports and transport dependencies are included; optional
+framework runtimes alone are external for measurement. Budgets are 22 kB core
+and 23 kB per adapter. The separate safety check fully bundles both frameworks,
+without polyfills or externals, under the standard production export condition.
+Svelte's development dependency probes `globalThis.process`, so selecting the
+production export condition is necessary. This uses package exports, not a
+global replacement or injected shim. Unminified and minified output are scanned.
+
+CI also typechecks both example projects and builds SvelteKit for browser and
+SSR. Token tests verify scopes, expiration, task allowlisting and mint failures.
+Cloud verification needs project credentials and an OpenAI key and has not been
+performed in the credential-free workspace. The local token route is a demo;
+applications must supply user authorization and rate limiting before hosting.
+
+The pinned example CLI brings development-only dependency audit findings,
+including `tar` through `c12` and `giget`. `npm audit` currently reports 23
+findings across the workspace (including one critical). They are not bundled
+into the browser library. No forced transitive overrides are applied to the
+upstream CLI; review its dependency updates before using it in deployment CI.

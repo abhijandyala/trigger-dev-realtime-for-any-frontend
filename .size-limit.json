@@ -1,0 +1,15 @@
+[
+  { "name": "core (all APIs)", "path": ".size-limit/core.js", "limit": "22 kB", "gzip": true },
+  {
+    "name": "Svelte (framework external)",
+    "path": ".size-limit/svelte.js",
+    "limit": "23 kB",
+    "gzip": true
+  },
+  {
+    "name": "Vue (framework external)",
+    "path": ".size-limit/vue.js",
+    "limit": "23 kB",
+    "gzip": true
+  }
+]

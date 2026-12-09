@@ -1,0 +1,17 @@
+{
+  "name": "@realtime-example/tasks",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "trigger dev",
+    "deploy": "trigger deploy",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@trigger.dev/sdk": "4.9.0",
+    "openai": "^6.0.0"
+  },
+  "devDependencies": {
+    "trigger.dev": "4.9.0"
+  }
+}

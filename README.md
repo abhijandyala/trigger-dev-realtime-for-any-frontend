@@ -10,10 +10,9 @@ asks for realtime outside React.
 SvelteKit browser build failure. This project starts with a transport that can
 pass a strict browser bundle check.
 
-**Milestones 1 through 4 of 5:** browser-safe transport, token refresh, run/tag/batch
-subscriptions, resumable streams, public-token task triggering, core import audit,
-Svelte 5 and Vue adapters, and CI. Full example apps and size budgets remain
-for milestone 5.
+Browser-safe transport, token refresh, run/tag/batch subscriptions, resumable
+streams, public-token task triggering, Svelte 5 and Vue adapters, runnable
+SvelteKit and vanilla HTML examples, and CI size budgets are included.
 
 ## Setup
 
@@ -372,30 +371,64 @@ class. Raw connections allow one auth refresh per request.
 
 ## Demo steps
 
-1. Run the setup commands above. `npm test` exercises real HTTP connections on
-   loopback; no Trigger.dev credentials are needed for these checks.
-2. Run `npm run check:browser` to bundle the consumer fixture through the package
-   export in minified and unminified form. Both must contain no Node globals,
-   builtins or external runtime imports.
-3. For a Cloud smoke test, start a task in your own Trigger.dev project, expose
-   the scoped token endpoint above, and paste the usage into your frontend.
-   Replace `run_your_run_id` and watch status, metadata and output updates.
-   Use `previewBranch` if the run belongs to a preview environment.
-4. Try the tag/batch snippet with appropriate read scopes, then abort its controller
-   while a live request is waiting and observe cancellation.
-5. Subscribe to a task's named stream after it has already written parts. Confirm
-   history arrives, then interrupt the network and restore it to observe resume.
-6. Expose the trigger-token endpoint above, call `triggerAndSubscribe` with a fresh
-   token, and watch the returned run complete. The automated loopback tests force
-   a socket drop for v1/v2 streams and verify trigger-to-read token handoff.
-   Full live-update example apps arrive in milestone 5.
-7. Run `npm test -- --project adapters` to mount Svelte and Vue components against
-   the mock HTTP server. The tests watch state updates, change run IDs and tokens,
-   and verify the live request closes on unmount. To try a live adapter, use the
-   snippets above in your app with the same scoped read-token endpoint.
+The complete walkthrough is in [examples/README.md](examples/README.md).
+It uses your Trigger.dev Cloud development environment and the public SDK.
+The server keeps the secret key and returns scoped public tokens to both pages.
 
-A Cloud smoke test requires your own project and tokens and is not part of the
-automated test suite.
+```sh
+npm ci
+npm run examples:prepare
+cp examples/trigger/.env.example examples/trigger/.env
+cp examples/sveltekit/.env.example examples/sveltekit/.env
+# Fill in your Cloud project ref, development secret key, and OpenAI key.
+npm run dev --workspace @realtime-example/tasks
+# In another terminal:
+npm run dev --workspace @realtime-example/sveltekit
+```
+
+Open http://127.0.0.1:5173 and click **Generate**. Watch progress metadata and
+streamed text, then open the linked vanilla page to observe the same runs by tag.
+The vanilla page has one module script and an import map, with no framework or
+page build step. `examples:prepare` builds this unpublished package once and
+places its browser bundle beside the HTML on the SvelteKit server.
+See [docs/realtime/vanilla.md](docs/realtime/vanilla.md) for the vanilla JS guide.
+
+These are local demos. Before hosting the token endpoint, add your own user
+authentication, authorization and rate limiting. The HttpOnly cookie isolates
+read scopes between demo browser sessions; it is not user authentication.
+An LLM run uses your OpenAI account and may incur charges. The progress task
+works without an OpenAI key. Cloud end-to-end verification requires credentials
+and is separate from the automated mock-server suite.
+
+## Bundle size and release checks
+
+```sh
+npm run build
+npm run check:size
+npm run check:browser
+npm run examples:prepare
+npm run examples:check
+npm run examples:build
+npm pack --dry-run
+```
+
+Size Limit enforces gzip budgets of **22 kB core**, **23 kB Svelte**, and
+**23 kB Vue**. Each measurement bundles every export through the published
+package entry with esbuild, including transport dependencies. Svelte and Vue
+runtimes are external only for size measurement, since the host app already
+provides them. The separate browser-safety check bundles those runtimes too,
+with no externals or polyfills, using the standard `production` export condition
+in minified and unminified form. Svelte's development condition probes
+`globalThis.process`; its production export does not.
+
+At the current lockfile, measured sizes are 20.36 kB core, 20.84 kB Svelte and
+21.01 kB Vue, gzipped. `.size-limit.json` defines the enforced limits; rerun
+`check:size` for authoritative results after dependency changes.
+
+The package is ready to pack, but has not been published to npm. `npm pack`
+runs the build through `prepack` and includes only the library, declarations,
+license and documentation, excluding example credentials and server code.
+The examples are run from this repository. No publish command is run by CI.
 
 ## Audit and CI
 
@@ -414,7 +447,8 @@ They intentionally externalize Node builtins to finish inspecting the graph;
 that does not constitute a passing browser build. The separate CI acceptance
 script uses `platform: browser` with no externals, aliases, globals or polyfills,
 and scans the final JavaScript syntax for `node:`, `process` and `Buffer`.
-CI runs lint, typecheck, tests, the ESM/declaration build, browser checks and a
-package dry run on pushes and pull requests.
+CI runs lint, library and example typechecks, tests, the ESM/declaration build,
+Size Limit, browser checks, the example production build and a package dry run
+on every push and pull request.
 
 MIT licensed. No changes are made to the upstream Trigger.dev checkout.

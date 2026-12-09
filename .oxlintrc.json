@@ -1,7 +1,13 @@
 {
   "categories": { "correctness": "error" },
   "plugins": ["typescript", "import"],
-  "ignorePatterns": ["dist/**", "node_modules/**"],
+  "ignorePatterns": [
+    "dist/**",
+    "node_modules/**",
+    "**/.svelte-kit/**",
+    "examples/sveltekit/static/**",
+    ".size-limit/**"
+  ],
   "rules": {
     "no-unused-vars": [
       "error",

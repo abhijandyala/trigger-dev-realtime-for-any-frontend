@@ -2,3 +2,11 @@ node_modules/
 dist/
 coverage/
 .browser-check/
+.size-limit/
+.env
+.env.*
+!.env.example
+.svelte-kit/
+examples/sveltekit/build/
+examples/sveltekit/static/vendor/
+examples/sveltekit/static/vanilla/

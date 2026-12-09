@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Trigger.dev Realtime · Vanilla JS</title>
+    <style>
+      body {
+        max-width: 760px;
+        margin: auto;
+        padding: 32px 20px;
+        background: #111;
+        color: #eee;
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+      }
+      a {
+        color: #8ef0ba;
+      }
+      button {
+        padding: 10px 24px;
+        font: inherit;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        background: #222;
+        padding: 16px;
+      }
+      progress {
+        width: 100%;
+      }
+      [role="alert"] {
+        color: #ffb4b4;
+      }
+      :focus-visible {
+        outline: 3px solid #8ef0ba;
+        outline-offset: 3px;
+      }
+    </style>
+    <script type="importmap">
+      { "imports": { "trigger-realtime-browser": "/vendor/realtime.js" } }
+    </script>
+  </head>
+  <body>
+    <main>
+      <p>Trigger.dev Realtime / Vanilla JS</p>
+      <h1>Watch the same runs, without a framework</h1>
+      <p>
+        Open this page beside <a href="/" target="_blank" rel="noreferrer">the Svelte demo</a>. Both
+        share a session tag.
+      </p>
+      <button id="start" disabled>Start a progress task</button>
+      <p id="status" role="status">Connecting…</p>
+      <label for="progress">Latest progress run</label>
+      <progress id="progress" max="100" value="0"></progress>
+      <h2>Latest LLM response</h2>
+      <pre id="text">Start an LLM task in the Svelte demo.</pre>
+      <h2>Runs in this session</h2>
+      <ul id="runs"></ul>
+      <p id="error" role="alert"></p>
+    </main>
+    <script type="module">
+      import { createRealtimeClient } from "trigger-realtime-browser";
+
+      const controller = new AbortController();
+      const signal = controller.signal;
+      const runs = new Map();
+      let stream;
+      let streamRunId;
+      const start = document.querySelector("#start");
+      const report = (error) => {
+        document.querySelector("#error").textContent = error.message;
+      };
+      async function token(kind = "read", taskId) {
+        const response = await fetch("/api/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ kind, taskId }),
+          signal,
+        });
+        if (!response.ok) throw new Error(await response.text());
+        return response.json();
+      }
+      window.addEventListener("pagehide", () => controller.abort(), { once: true });
+      // A page restored from the back-forward cache needs a new AbortController and subscriptions.
+      window.addEventListener("pageshow", (event) => {
+        if (event.persisted) location.reload();
+      });
+      try {
+        const auth = await token();
+        const client = createRealtimeClient({
+          accessToken: auth.accessToken,
+          refreshAccessToken: async () => (await token()).accessToken,
+        });
+        client.subscribeToRunsWithTag(auth.tag, {
+          signal,
+          createdAt: "1h",
+          onError: report,
+          onUpdate(run) {
+            runs.set(run.id, run);
+            const ordered = [...runs.values()].sort((a, b) => b.createdAt - a.createdAt);
+            document.querySelector("#runs").replaceChildren(
+              ...ordered.map((item) => {
+                const li = document.createElement("li");
+                li.textContent = `${item.id} · ${item.taskIdentifier} · ${item.status}`;
+                return li;
+              })
+            );
+            const progress = ordered.find((item) => item.taskIdentifier === "browser-progress");
+            document.querySelector("#progress").value = Number(progress?.metadata?.progress ?? 0);
+            const llm = ordered.find((item) => item.taskIdentifier === "browser-llm");
+            if (llm && llm.realtimeStreams.includes("text") && llm.id !== streamRunId) {
+              stream?.unsubscribe();
+              streamRunId = llm.id;
+              document.querySelector("#text").textContent = "Waiting for tokens…";
+              stream = client.subscribeToStream(llm.id, "text", {
+                signal,
+                startIndex: 0,
+                onError: report,
+                onUpdate: (parts) => {
+                  document.querySelector("#text").textContent = parts.join("");
+                },
+              });
+            }
+          },
+        });
+        document.querySelector("#status").textContent = "Watching this session's runs.";
+        start.disabled = false;
+        start.addEventListener("click", async () => {
+          start.disabled = true;
+          document.querySelector("#error").textContent = "";
+          try {
+            const auth = await token("trigger", "browser-progress");
+            await createRealtimeClient(auth).triggerTask("browser-progress", undefined, {
+              tags: [auth.tag],
+              signal,
+            });
+          } catch (error) {
+            report(error);
+          } finally {
+            start.disabled = false;
+          }
+        });
+      } catch (error) {
+        report(error);
+      }
+    </script>
+  </body>
+</html>
