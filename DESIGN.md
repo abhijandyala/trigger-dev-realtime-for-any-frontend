@@ -176,3 +176,49 @@ helper error, while trigger-only use can still return the run ID. The helper doe
 not attach the trigger-token refresher to the read client, since those scopes
 have different owners. Long-lived read token renewal uses an explicitly configured
 read client. Tests use loopback servers, not Trigger.dev Cloud credentials.
+
+## Milestone 4: framework adapters
+
+The `/svelte` and `/vue` exports are optional layers over `createRealtimeClient`.
+Each owns reactive state and component lifecycle only. Core still owns HTTP,
+refresh, packet decoding, stream history/resume, and cancellation. Tag adapters
+collect individual updates by run ID through a small shared helper; run ordering
+is first-seen and subsequent updates replace that ID. As with core's tag feed,
+deletes and shape rotations do not produce removal events, so this is an
+accumulated set of observed runs, not an authoritative database snapshot.
+
+Svelte factories use `$state` and `$effect` teardown. Auth context stores a value
+or getter in the component tree, avoiding module-level credentials during SSR.
+Getters let run IDs, stream keys, tags and tokens participate in effect tracking;
+subscription construction is untracked to avoid collecting transport internals.
+The tsup build emits ESM and declarations; Svelte's compiler then emits client
+and server rune modules. The `browser` export condition selects the client
+module; the default selects the server module with effects removed. This avoids
+requiring consumers to compile rune source from dependencies. The Svelte peer
+starts at the compiler version used to generate the distributed runtime calls.
+
+Vue composables use shallow refs, getters/refs through `toValue`, and a watcher
+that starts after mount. Watcher cleanup handles input changes and
+`onScopeDispose` handles unmount. Subscriptions never start during SSR. Both
+frameworks ignore notifications from subscriptions already disposed and reset
+state on input changes. Task submissions use a per-request abort controller and
+sequence number: unmount aborts every pending request, while only the latest
+submission can change the visible handle/error/loading state. Cancellation does
+not promise to undo server-side task execution.
+
+Vitest keeps core tests in Node and mounts adapter fixtures in jsdom with the
+Svelte Vite compiler. Component tests import the built package's public exports,
+so compilation, export conditions, and shared framework runtimes are exercised.
+The loopback server speaks Electric long-poll JSON for run/tag updates and SSE
+for stream history. Tests verify accumulated state, reactive input changes,
+completion, auth errors, unmount socket closure, task triggering and submission
+abort. Separate tests check server exports open no network requests and preserve
+task and stream types. Full Cloud examples and adapter size budgets remain in
+milestone 5.
+
+The strict browser syntax guard continues to cover the vanilla entry. Bundling
+the optional Svelte adapter includes Svelte's own `globalThis.process?.env` probe
+and private `#process` methods, which that literal identifier guard rejects.
+These framework references require no Node polyfill. Extending the guard to
+whole framework bundles needs a separate policy in milestone 5; the core guard
+has not been relaxed or given aliases, defines, or injected globals.

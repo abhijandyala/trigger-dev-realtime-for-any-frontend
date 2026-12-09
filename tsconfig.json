@@ -11,9 +11,11 @@
     "verbatimModuleSyntax": true,
     "noEmit": true,
     "paths": {
-      "trigger-realtime-browser": ["./src/index.ts"]
+      "trigger-realtime-browser": ["./src/index.ts"],
+      "trigger-realtime-browser/svelte": ["./src/svelte.svelte.ts"],
+      "trigger-realtime-browser/vue": ["./src/vue.ts"]
     },
     "allowJs": true
   },
-  "include": ["src", "test", "fixtures", "scripts/browser-safety.mjs"]
+  "include": ["src", "test", "fixtures", "scripts/browser-safety.mjs", "test/**/*.svelte"]
 }

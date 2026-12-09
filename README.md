@@ -10,9 +10,10 @@ asks for realtime outside React.
 SvelteKit browser build failure. This project starts with a transport that can
 pass a strict browser bundle check.
 
-**Milestones 1 through 3 of 5:** browser-safe transport, token refresh, run/tag/batch
-subscriptions, resumable streams, public-token task triggering, core import audit
-and CI. Svelte/Vue adapters and full example apps remain later milestones.
+**Milestones 1 through 4 of 5:** browser-safe transport, token refresh, run/tag/batch
+subscriptions, resumable streams, public-token task triggering, core import audit,
+Svelte 5 and Vue adapters, and CI. Full example apps and size budgets remain
+for milestone 5.
 
 ## Setup
 
@@ -241,6 +242,125 @@ refresher: for long runs, use `handle.id` with a client whose server endpoint ca
 mint replacement run read tokens. The helper's fourth argument accepts the usual
 single-run subscription callbacks, signal and skip options.
 
+### Svelte 5
+
+Install `svelte@^5.60.2` in a Svelte 5 app. The optional `/svelte` export provides
+`createRealtimeRun`, `createRealtimeStream`, `createRealtimeRunsWithTag` and
+`setTriggerAuth` / `getTriggerAuth`. Call factories during component initialization.
+They return a reactive object with `data`, `error`, `isLoading` and `isComplete`.
+Keep that object intact when reading its properties so Svelte tracks updates.
+
+```svelte
+<script lang="ts">
+  import { createRealtimeRun } from "trigger-realtime-browser/svelte";
+  import type { progressTask } from "../trigger/progress";
+
+  // accessToken is a scoped public read token from your server.
+  let { runId, accessToken } = $props<{ runId: string; accessToken: string }>();
+  const state = createRealtimeRun<typeof progressTask>(
+    () => runId,
+    () => ({ accessToken })
+  );
+</script>
+
+{#if state.error}<p>{state.error.message}</p>{/if}
+<p>{state.data?.status ?? "Waiting for run"}</p>
+```
+
+A parent can call `setTriggerAuth(() => ({ accessToken, refreshAccessToken }))`
+during initialization. Descendants can omit the auth argument and inherit that
+getter through Svelte context. Missing context throws a descriptive error.
+Explicit auth always takes precedence. Auth lives in the component tree, never
+a global token shared between server requests.
+
+```ts
+const text = createRealtimeStream<string>(() => runId, "text", auth, {
+  startIndex: 0, throttleInMs: 50,
+}); // text.data is readonly string[]
+const runs = createRealtimeRunsWithTag<typeof progressTask>("user:123", auth, {
+  createdAt: "1h", skipColumns: ["payload"],
+}); // runs.data is readonly TaskRunShape<typeof progressTask>[]
+```
+
+`auth` accepts a client configuration or a getter returning one. Identifiers,
+stream keys, and tags accept values or getters; use getters for reactive inputs.
+Changes reset state, close the old subscription and subscribe again. Effect
+teardown closes subscriptions on unmount. The package supplies separate compiled
+browser and server modules, so SSR never opens subscriptions.
+
+### Vue
+
+Install `vue@^3.3` in a Vue app. Call composables synchronously in component
+`setup()`. Each returns `data`, `error`, `isLoading` and `isComplete` as shallow
+refs. Vue unwraps these refs in templates.
+
+```vue
+<script setup lang="ts">
+import { useRealtimeRun } from "trigger-realtime-browser/vue";
+import type { progressTask } from "../trigger/progress";
+
+const props = defineProps<{ runId: string; accessToken: string }>();
+const { data: run, error } = useRealtimeRun<typeof progressTask>(
+  () => props.runId,
+  () => ({ accessToken: props.accessToken })
+);
+</script>
+
+<template>
+  <p v-if="error">{{ error.message }}</p>
+  <p>{{ run?.status ?? "Waiting for run" }}</p>
+</template>
+```
+
+`useRealtimeStream<string>(runId, streamKey, auth, options)` and
+`useRealtimeRunsWithTag<typeof progressTask>(tag, auth, options)` match their
+Svelte counterparts. All identifiers and auth accept a value, ref, or getter.
+Changing those inputs resets state and resubscribes. Watcher cleanup cancels the
+previous subscription; `onScopeDispose` closes it on unmount. Network subscriptions
+start on mount, so server rendering performs no requests.
+
+`useTaskTrigger` uses a public **trigger** token, scoped by your server to the task:
+
+```ts
+import { useTaskTrigger } from "trigger-realtime-browser/vue";
+
+const { submit, handle, error, isLoading } = useTaskTrigger<typeof progressTask>(
+  "progress", () => ({ accessToken: props.triggerToken })
+);
+// Call in an event handler. The promise rejects on errors; catch it there.
+try {
+  await submit({ name: "Ada" }, { idempotencyKey: crypto.randomUUID() });
+  console.log(handle.value?.id);
+} catch (cause) {
+  console.error(cause); // error.value also contains the failure
+}
+```
+
+Submission options match core `triggerTask`. Unmount aborts pending requests.
+Only the latest submission updates the refs; every submission still returns its
+own promise. Aborting a POST cannot undo a task already accepted by the server.
+Use the returned run ID with a separately authorized read token to watch progress.
+
+### Adapter state and options
+
+For runs, `data` starts as `undefined`; tags and streams start as empty arrays.
+Tag data replaces runs by ID in first-seen order. It accumulates observed runs;
+core does not emit deletion or shape-reset events to remove them. Stream data contains accumulated
+parts from the requested start index. `isLoading` means waiting for the first
+update; it becomes false on an update, error or completion. `isComplete` means
+the subscription closed normally, including an external abort. Errors populate
+`error` and leave the last data available. An undefined run ID or tag pauses the
+subscription and resets state without connecting.
+
+Adapter options are fixed for the factory's lifetime. Run/tag options forward
+`signal`, `stopOnCompletion`, `skipColumns`, and tag `createdAt` to core. Stream
+options forward `signal`, `startIndex`, `timeoutInSeconds`, `throttleInMs` and
+`onPart`. Notification callbacks are replaced by reactive state. Transport,
+refresh, retry and stream resume behavior are the same as the vanilla client.
+Type-only task imports preserve payload/output typing without importing server
+code. Metadata retains core's record type. Neither framework is required by the
+vanilla entry or by the other adapter.
+
 ### Raw connection
 
 The milestone 1 API remains available: `openRunConnection(runId, { signal,
@@ -269,6 +389,10 @@ class. Raw connections allow one auth refresh per request.
    token, and watch the returned run complete. The automated loopback tests force
    a socket drop for v1/v2 streams and verify trigger-to-read token handoff.
    Full live-update example apps arrive in milestone 5.
+7. Run `npm test -- --project adapters` to mount Svelte and Vue components against
+   the mock HTTP server. The tests watch state updates, change run IDs and tokens,
+   and verify the live request closes on unmount. To try a live adapter, use the
+   snippets above in your app with the same scoped read-token endpoint.
 
 A Cloud smoke test requires your own project and tokens and is not part of the
 automated test suite.

@@ -16,27 +16,45 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./svelte": {
+      "types": "./dist/svelte.d.ts",
+      "browser": "./dist/svelte-client.js",
+      "default": "./dist/svelte-server.js"
+    },
+    "./vue": {
+      "types": "./dist/vue.d.ts",
+      "import": "./dist/vue.js"
     }
   },
   "scripts": {
-    "build": "tsup src/index.ts --format esm --dts --clean",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit && svelte-check --tsconfig ./tsconfig.json",
+    "test": "npm run build && vitest run",
     "lint": "oxlint .",
     "check:browser": "node scripts/check-browser.mjs",
     "audit:core": "node scripts/audit-core.mjs"
   },
   "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@testing-library/svelte": "^5.4.2",
     "@trigger.dev/core": "4.9.0",
     "@types/node": "^22.0.0",
+    "@vue/test-utils": "^2.6.0",
     "esbuild": "^0.28.2",
+    "jsdom": "^29.1.1",
     "oxlint": "^1.0.0",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9",
     "tsup": "^8.5.0",
     "typescript": "^5.9.0",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "vue": "^3.5.47"
   },
   "peerDependencies": {
-    "@trigger.dev/core": "^4.9"
+    "@trigger.dev/core": "^4.9",
+    "svelte": "^5.60.2",
+    "vue": "^3.3.0"
   },
   "engines": {
     "node": ">=22"
@@ -45,5 +63,13 @@
     "@electric-sql/client": "^1.3.0",
     "eventsource-parser": "^3.1.1",
     "superjson": "^2.2.6"
+  },
+  "peerDependenciesMeta": {
+    "svelte": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
   }
 }
