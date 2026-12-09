@@ -1,0 +1,96 @@
+# Browser transport boundary
+
+## Decision
+
+Milestone 1 uses an independent, typed HTTP transport for the public run feed.
+It does not import core JavaScript at runtime or access unexported package
+internals. `RealtimeRunSkipColumns` is imported only as a type from the supported
+`@trigger.dev/core/v3` export. The peer range is `^4.9`; the development lockfile
+uses 4.9.0 so checks cover the range's floor.
+
+The planned `ApiClient`/`RunSubscription` runtime import cannot meet the required
+browser check. A direct `ApiClient` import from published core 4.9.0 fails on
+`node:http2`. Even guarded `process` and `Buffer` references violate this
+project's explicit acceptance rule. Core does not export
+`v3/apiClient/index` or `v3/apiClient/runStream` as narrower subpaths. Reaching
+into `dist`, marking imports external, rewriting environment variables or
+inserting polyfills would put those problems into consumers' builds.
+
+This is the plan's fallback: a small wrapper at the HTTP connection boundary
+used by `apiClient/runStream.ts`, rather than copying its entire subscription
+implementation. It follows the public run route and the headers used by
+`ApiClient.subscribeToRun` and `zodShapeStream`. It is not a substitute for the
+full ApiClient surface. The wrapper is independently implemented against that
+wire contract; no upstream source files are vendored into the package.
+
+## Audit evidence
+
+Reference checkout: `triggerdotdev/trigger.dev` at
+`b07bb4d53a02c32f4b8ed5f56cd3c24ceb75a00c`. Published package: core 4.9.0.
+
+The checked-in reports list every discovered input module grouped by package,
+builtin import edges with their importers, and files containing candidate
+`process`/`Buffer` references. Counts and bytes describe the input graph before
+tree shaking, not the size shipped to a browser. Global candidates are a text
+search and can include comments or guarded branches.
+
+- [Published barrel audit](docs/core-published-audit.json): 559 input modules.
+  `node:http2` comes from `@s2-dev/streamstore`'s S2 transport. The graph also
+  contains a `node:crypto` import in core's friendly ID module; esbuild can
+  eliminate its unreachable browser branch, but the edge is still recorded.
+- [Source barrel audit](docs/core-source-audit.json): 557 discovered modules.
+  The strict browser build reports `node:http2` and a missing generated
+  `src/v3/vendor/superjson.mjs`. The diagnostic graph externalizes that missing
+  artifact as well as builtins and explicitly records the omission. The
+  published report includes the generated superjson bundle, so it supplies
+  the complementary view of that dependency.
+
+Notable inputs in the published graph include Zod (1,005,226 source bytes),
+core (794,288), S2 (344,738), OpenTelemetry semantic conventions (340,777),
+JOSE (140,776), protobuf runtime (124,921), and Electric (74,312).
+The JSON report enumerates all remaining packages and paths as well.
+`utils/getEnv` imports `std-env`, whose browser bundle retains environment
+access. `utils/ioSerialization` reaches `apiClientManager-api`, attribute helpers
+and OpenTelemetry APIs, and imports core's generated superjson bundle.
+`imports/superjson` registers Buffer serialization. Keeping only a run client
+export does not turn those transitively reachable runtime modules into a clean
+browser surface.
+
+The reference SDK has `src/v3/index-browser.mts`, but its package exports do not
+point to that file. This observation does not prove the cause of #4711, and this
+standalone package does not change the SDK's export map.
+
+## Authentication and ownership
+
+The configuration mirrors the React hook's public-token, base URL and preview
+branch options. Tokens are held in the client closure, never in URLs or error
+messages. Headers match core 4.9.0: `trigger-version: 4.9.0`,
+`x-trigger-electric-version: 1.0.0-beta.1`, and
+`x-trigger-api-version: 2025-07-16`. A preview branch uses `x-trigger-branch`.
+The configured HTTP(S) base URL can include a self-hosted path prefix.
+
+Refresh deduplication follows core's `refreshAccessTokenOnce`: a WeakMap keyed
+by the callback shares only pending mints. Failed and successful entries both
+clear. A later request can mint again. This implementation additionally turns
+synchronous callback throws into rejected promises. Each rejected connection
+gets at most one auth retry, and later requests retain the refreshed token.
+An abort stops waiting without cancelling a shared mint. Failed HTTP responses
+are cancelled before retrying or throwing, and successful bodies belong to the
+caller. No general network retry policy is introduced in this milestone.
+
+## Verification and next boundary
+
+The browser check bundles a fixture importing the built package by its public
+name, with esbuild's browser platform and no aliases, defines, injected globals,
+externals or polyfills. It checks both minified and unminified output syntax,
+rejects Node globals and `node:` specifiers, and rejects surviving runtime
+imports. Negative tests verify that the guard rejects those references and that
+esbuild rejects prefixed and unprefixed builtins. Transport tests use an actual
+local HTTP server and native fetch.
+
+Milestone 2 will add Electric polling, shape merging, deserialization and the
+callback/async-iterable subscription lifecycle over this connection boundary.
+It must preserve Electric semantics; run updates are not the SSE protocol used
+by per-run streams. Stream SSE resume and task triggering remain milestone 3.
+Adapters and full examples remain milestones 4 and 5. No Cloud end-to-end test
+has been run for this milestone.

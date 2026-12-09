@@ -1,0 +1,44 @@
+{
+  "name": "trigger-realtime-browser",
+  "version": "0.1.0",
+  "description": "Framework-agnostic browser client for Trigger.dev Realtime",
+  "license": "MIT",
+  "files": [
+    "dist",
+    "README.md",
+    "DESIGN.md",
+    "LICENSE",
+    "docs"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "oxlint .",
+    "check:browser": "node scripts/check-browser.mjs",
+    "audit:core": "node scripts/audit-core.mjs"
+  },
+  "devDependencies": {
+    "@trigger.dev/core": "4.9.0",
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.28.2",
+    "oxlint": "^1.0.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.0",
+    "vitest": "^4.1.12"
+  },
+  "peerDependencies": {
+    "@trigger.dev/core": "^4.9"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

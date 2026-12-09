@@ -1,0 +1,940 @@
+{
+  "entry": "../repo/packages/core/src/v3/index.ts",
+  "note": "Diagnostic graph only. Builtins externalized to enumerate imports, not a browser-safe build. Global candidates include comments and guarded code. Bytes are source input sizes, not shipped bundle sizes.",
+  "strictBrowserErrors": [
+    {
+      "text": "Could not resolve \"node:http2\"",
+      "file": "node_modules/@s2-dev/streamstore/dist/esm/lib/stream/transport/s2s/pool.js"
+    },
+    {
+      "text": "Could not resolve \"../vendor/superjson.mjs\"",
+      "file": "../repo/packages/core/src/v3/imports/superjson.ts"
+    }
+  ],
+  "missingArtifacts": [
+    {
+      "specifier": "../vendor/superjson.mjs",
+      "importer": "../repo/packages/core/src/v3/imports/superjson.ts"
+    }
+  ],
+  "nodeImports": [
+    {
+      "specifier": "node:crypto",
+      "importer": "../repo/packages/core/src/v3/isomorphic/friendlyId.ts"
+    },
+    {
+      "specifier": "node:http2",
+      "importer": "node_modules/@s2-dev/streamstore/dist/esm/lib/stream/transport/s2s/pool.js"
+    }
+  ],
+  "packages": [
+    {
+      "name": "zod",
+      "bytes": 1005226,
+      "modules": [
+        "node_modules/zod/v4/core/util.js",
+        "node_modules/zod/v4/core/core.js",
+        "node_modules/zod/v4/core/errors.js",
+        "node_modules/zod/v4/core/parse.js",
+        "node_modules/zod/v4/core/regexes.js",
+        "node_modules/zod/v4/core/checks.js",
+        "node_modules/zod/v4/core/doc.js",
+        "node_modules/zod/v4/core/versions.js",
+        "node_modules/zod/v4/core/schemas.js",
+        "node_modules/zod/v4/core/memoizer.js",
+        "node_modules/zod/v4/locales/ar.js",
+        "node_modules/zod/v4/locales/az.js",
+        "node_modules/zod/v4/locales/be.js",
+        "node_modules/zod/v4/locales/bg.js",
+        "node_modules/zod/v4/locales/bn.js",
+        "node_modules/zod/v4/locales/ca.js",
+        "node_modules/zod/v4/locales/ckb.js",
+        "node_modules/zod/v4/locales/cs.js",
+        "node_modules/zod/v4/locales/da.js",
+        "node_modules/zod/v4/locales/de.js",
+        "node_modules/zod/v4/locales/el.js",
+        "node_modules/zod/v4/locales/en.js",
+        "node_modules/zod/v4/locales/eo.js",
+        "node_modules/zod/v4/locales/es.js",
+        "node_modules/zod/v4/locales/fa.js",
+        "node_modules/zod/v4/locales/fi.js",
+        "node_modules/zod/v4/locales/fr.js",
+        "node_modules/zod/v4/locales/fr-CA.js",
+        "node_modules/zod/v4/locales/gu.js",
+        "node_modules/zod/v4/locales/he.js",
+        "node_modules/zod/v4/locales/hi.js",
+        "node_modules/zod/v4/locales/hr.js",
+        "node_modules/zod/v4/locales/hu.js",
+        "node_modules/zod/v4/locales/hy.js",
+        "node_modules/zod/v4/locales/id.js",
+        "node_modules/zod/v4/locales/is.js",
+        "node_modules/zod/v4/locales/it.js",
+        "node_modules/zod/v4/locales/ja.js",
+        "node_modules/zod/v4/locales/ka.js",
+        "node_modules/zod/v4/locales/km.js",
+        "node_modules/zod/v4/locales/kh.js",
+        "node_modules/zod/v4/locales/kn.js",
+        "node_modules/zod/v4/locales/ko.js",
+        "node_modules/zod/v4/locales/lt.js",
+        "node_modules/zod/v4/locales/mk.js",
+        "node_modules/zod/v4/locales/ms.js",
+        "node_modules/zod/v4/locales/ne.js",
+        "node_modules/zod/v4/locales/nl.js",
+        "node_modules/zod/v4/locales/nn.js",
+        "node_modules/zod/v4/locales/no.js",
+        "node_modules/zod/v4/locales/ota.js",
+        "node_modules/zod/v4/locales/ps.js",
+        "node_modules/zod/v4/locales/pl.js",
+        "node_modules/zod/v4/locales/pt.js",
+        "node_modules/zod/v4/locales/pt-BR.js",
+        "node_modules/zod/v4/locales/ro.js",
+        "node_modules/zod/v4/locales/ru.js",
+        "node_modules/zod/v4/locales/sk.js",
+        "node_modules/zod/v4/locales/sl.js",
+        "node_modules/zod/v4/locales/sv.js",
+        "node_modules/zod/v4/locales/ta.js",
+        "node_modules/zod/v4/locales/tg.js",
+        "node_modules/zod/v4/locales/th.js",
+        "node_modules/zod/v4/locales/tk.js",
+        "node_modules/zod/v4/locales/tr.js",
+        "node_modules/zod/v4/locales/uk.js",
+        "node_modules/zod/v4/locales/ua.js",
+        "node_modules/zod/v4/locales/ur.js",
+        "node_modules/zod/v4/locales/uz.js",
+        "node_modules/zod/v4/locales/vi.js",
+        "node_modules/zod/v4/locales/zh-CN.js",
+        "node_modules/zod/v4/locales/zh-TW.js",
+        "node_modules/zod/v4/locales/yo.js",
+        "node_modules/zod/v4/locales/index.js",
+        "node_modules/zod/v4/core/registries.js",
+        "node_modules/zod/v4/core/compile.js",
+        "node_modules/zod/v4/core/api.js",
+        "node_modules/zod/v4/core/to-json-schema.js",
+        "node_modules/zod/v4/core/json-schema-processors.js",
+        "node_modules/zod/v4/core/json-schema-generator.js",
+        "node_modules/zod/v4/core/json-schema.js",
+        "node_modules/zod/v4/core/index.js",
+        "node_modules/zod/v4/classic/checks.js",
+        "node_modules/zod/v4/classic/errors.js",
+        "node_modules/zod/v4/classic/parse.js",
+        "node_modules/zod/v4/classic/schemas.js",
+        "node_modules/zod/v4/classic/compat.js",
+        "node_modules/zod/v4/classic/iso.js",
+        "node_modules/zod/v4/classic/from-json-schema.js",
+        "node_modules/zod/v4/core/visit.js",
+        "node_modules/zod/v4/classic/deep-partial.js",
+        "node_modules/zod/v4/classic/in-out.js",
+        "node_modules/zod/v4/classic/coerce.js",
+        "node_modules/zod/v4/classic/external.js",
+        "node_modules/zod/v4/classic/index.js",
+        "node_modules/zod/v4/index.js",
+        "node_modules/zod/v3/helpers/util.js",
+        "node_modules/zod/v3/ZodError.js",
+        "node_modules/zod/v3/locales/en.js",
+        "node_modules/zod/v3/errors.js",
+        "node_modules/zod/v3/helpers/parseUtil.js",
+        "node_modules/zod/v3/helpers/typeAliases.js",
+        "node_modules/zod/v3/helpers/errorUtil.js",
+        "node_modules/zod/v3/types.js",
+        "node_modules/zod/v3/external.js",
+        "node_modules/zod/v3/index.js"
+      ]
+    },
+    {
+      "name": "upstream-source",
+      "bytes": 1004191,
+      "modules": [
+        "../repo/packages/core/src/version.ts",
+        "../repo/packages/core/src/v3/jwt.ts",
+        "../repo/packages/core/src/v3/apiClient/publicTokenCompatibility.ts",
+        "../repo/packages/core/src/v3/runTokenOperations.ts",
+        "../repo/packages/core/src/v3/sdkCredentialTelemetry.ts",
+        "../repo/packages/core/src/v3/schemas/tokens.ts",
+        "../repo/packages/core/src/v3/utils/zod.ts",
+        "../repo/packages/core/src/schemas/json.ts",
+        "../repo/packages/core/src/v3/externalDeploymentId.ts",
+        "../repo/packages/core/src/v3/isomorphic/queueName.ts",
+        "../repo/packages/core/src/v3/schemas/common.ts",
+        "../repo/packages/core/src/v3/schemas/webhookConfig.ts",
+        "../repo/packages/core/src/v3/schemas/scheduleWindow.ts",
+        "../repo/packages/core/src/v3/schemas/executionPolicy.ts",
+        "../repo/packages/core/src/v3/utils/getEnv.ts",
+        "../repo/packages/core/src/v3/schemas/machines.ts",
+        "../repo/packages/core/src/v3/schemas/schemas.ts",
+        "../repo/packages/core/src/v3/schemas/resources.ts",
+        "../repo/packages/core/src/v3/isomorphic/webhookDeliveryRetention.ts",
+        "../repo/packages/core/src/v3/isomorphic/friendlyId.ts",
+        "../repo/packages/core/src/v3/schemas/runEngine.ts",
+        "../repo/packages/core/src/v3/schemas/queues.ts",
+        "../repo/packages/core/src/v3/schemas/config.ts",
+        "../repo/packages/core/src/v3/schemas/build.ts",
+        "../repo/packages/core/src/v3/schemas/api.ts",
+        "../repo/packages/core/src/v3/runEngineWorker/workerQueue.ts",
+        "../repo/packages/core/src/v3/runEngineWorker/runTokenRefresh.ts",
+        "../repo/packages/core/src/v3/runEngineWorker/supervisor/schemas.ts",
+        "../repo/packages/core/src/v3/schemas/messages.ts",
+        "../repo/packages/core/src/v3/schemas/style.ts",
+        "../repo/packages/core/src/v3/schemas/eventFilter.ts",
+        "../repo/packages/core/src/v3/schemas/fetch.ts",
+        "../repo/packages/core/src/v3/schemas/openTelemetry.ts",
+        "../repo/packages/core/src/v3/schemas/checkpointLocation.ts",
+        "../repo/packages/core/src/v3/schemas/webhooks.ts",
+        "../repo/packages/core/src/v3/schemas/webhookApi.ts",
+        "../repo/packages/core/src/v3/schemas/webhookFilter.ts",
+        "../repo/packages/core/src/v3/schemas/checkpoints.ts",
+        "../repo/packages/core/src/v3/schemas/warmStart.ts",
+        "../repo/packages/core/src/v3/schemas/query.ts",
+        "../repo/packages/core/src/v3/schemas/reports.ts",
+        "../repo/packages/core/src/v3/schemas/errors.ts",
+        "../repo/packages/core/src/v3/schemas/index.ts",
+        "../repo/packages/core/src/v3/sessionStreams/wireProtocol.ts",
+        "../repo/packages/core/src/v3/semanticInternalAttributes.ts",
+        "../repo/packages/core/src/v3/sdkScope/index.ts",
+        "../repo/packages/core/src/v3/utils/platform.ts",
+        "../repo/packages/core/src/v3/utils/globals.ts",
+        "../repo/packages/core/src/v3/taskContext/index.ts",
+        "../repo/packages/core/src/v3/task-context-api.ts",
+        "../repo/packages/core/src/v3/imports/superjson.ts",
+        "../repo/packages/core/src/retry.ts",
+        "../repo/packages/core/src/v3/utils/retries.ts",
+        "../repo/packages/core/src/v3/apiClient/errors.ts",
+        "../repo/packages/core/src/v3/utils/crypto.ts",
+        "../repo/packages/core/src/v3/utils/flattenAttributes.ts",
+        "../repo/packages/core/src/v3/utils/styleAttributes.ts",
+        "../repo/packages/core/src/v3/apiClient/pagination.ts",
+        "../repo/packages/core/src/v3/apiClient/core.ts",
+        "../repo/packages/core/src/v3/apiClient/encodeTaskIdForPath.ts",
+        "../repo/packages/core/src/v3/apiClient/refreshAccessToken.ts",
+        "../repo/packages/core/src/v3/links.ts",
+        "../repo/packages/core/src/utils.ts",
+        "../repo/packages/core/src/v3/errors.ts",
+        "../repo/packages/core/src/v3/streams/asyncIterableStream.ts",
+        "../repo/packages/core/src/v3/runTokenTelemetry.ts",
+        "../repo/packages/core/src/v3/runToken.ts",
+        "../repo/packages/core/src/v3/apiClient/oidc.ts",
+        "../repo/packages/core/src/v3/utils/gitBranch.ts",
+        "../repo/packages/core/src/v3/apiClientManager/index.ts",
+        "../repo/packages/core/src/v3/apiClientManager-api.ts",
+        "../repo/packages/core/src/v3/limits.ts",
+        "../repo/packages/core/src/v3/zodfetch.ts",
+        "../repo/packages/core/src/v3/utils/ioSerialization.ts",
+        "../repo/packages/core/src/v3/apiClient/version.ts",
+        "../repo/packages/core/src/v3/apiClient/stream.ts",
+        "../repo/packages/core/src/v3/apiClient/runStream.ts",
+        "../repo/packages/core/src/v3/apiClient/getBranch.ts",
+        "../repo/packages/core/src/v3/apiClient/index.ts",
+        "../repo/packages/core/src/v3/apiClient/types.ts",
+        "../repo/packages/core/src/v3/apiClient/runTracePages.ts",
+        "../repo/packages/core/src/v3/clock/simpleClock.ts",
+        "../repo/packages/core/src/v3/clock/index.ts",
+        "../repo/packages/core/src/v3/clock-api.ts",
+        "../repo/packages/core/src/v3/trustedDeploys.ts",
+        "../repo/packages/core/src/v3/icons.ts",
+        "../repo/packages/core/src/v3/logger/taskLogger.ts",
+        "../repo/packages/core/src/v3/logger/index.ts",
+        "../repo/packages/core/src/v3/logger-api.ts",
+        "../repo/packages/core/src/v3/runtime/noopRuntimeManager.ts",
+        "../repo/packages/core/src/v3/usage/noopUsageManager.ts",
+        "../repo/packages/core/src/v3/usage/api.ts",
+        "../repo/packages/core/src/v3/usage-api.ts",
+        "../repo/packages/core/src/v3/runtime/index.ts",
+        "../repo/packages/core/src/v3/runtime-api.ts",
+        "../repo/packages/core/src/v3/traceContext/api.ts",
+        "../repo/packages/core/src/v3/trace-context-api.ts",
+        "../repo/packages/core/src/v3/sdkScope-api.ts",
+        "../repo/packages/core/src/v3/runMetadata/noopManager.ts",
+        "../repo/packages/core/src/v3/runMetadata/index.ts",
+        "../repo/packages/core/src/v3/runMetadata/types.ts",
+        "../repo/packages/core/src/v3/runMetadata/operations.ts",
+        "../repo/packages/core/src/v3/run-metadata-api.ts",
+        "../repo/packages/core/src/v3/waitUntil/index.ts",
+        "../repo/packages/core/src/v3/wait-until-api.ts",
+        "../repo/packages/core/src/v3/timeout/api.ts",
+        "../repo/packages/core/src/v3/timeout-api.ts",
+        "../repo/packages/core/src/v3/runTimelineMetrics/runTimelineMetricsManager.ts",
+        "../repo/packages/core/src/v3/runTimelineMetrics/index.ts",
+        "../repo/packages/core/src/v3/run-timeline-metrics-api.ts",
+        "../repo/packages/core/src/v3/lifecycleHooks/manager.ts",
+        "../repo/packages/core/src/v3/lifecycleHooks/index.ts",
+        "../repo/packages/core/src/v3/lifecycle-hooks-api.ts",
+        "../repo/packages/core/src/v3/locals/manager.ts",
+        "../repo/packages/core/src/v3/locals/index.ts",
+        "../repo/packages/core/src/v3/locals-api.ts",
+        "../repo/packages/core/src/v3/heartbeats/api.ts",
+        "../repo/packages/core/src/v3/heartbeats-api.ts",
+        "../repo/packages/core/src/v3/realtimeStreams/noopManager.ts",
+        "../repo/packages/core/src/v3/realtimeStreams/index.ts",
+        "../repo/packages/core/src/v3/inputStreams/types.ts",
+        "../repo/packages/core/src/v3/realtimeStreams/types.ts",
+        "../repo/packages/core/src/v3/realtimeStreams/streamsWriterV2.ts",
+        "../repo/packages/core/src/v3/realtimeStreams/sessionStreamInstance.ts",
+        "../repo/packages/core/src/v3/realtimeStreams/sessionStreamOneshot.ts",
+        "../repo/packages/core/src/v3/realtime-streams-api.ts",
+        "../repo/packages/core/src/v3/inputStreams/noopManager.ts",
+        "../repo/packages/core/src/v3/inputStreams/index.ts",
+        "../repo/packages/core/src/v3/input-streams-api.ts",
+        "../repo/packages/core/src/v3/sessionStreams/noopManager.ts",
+        "../repo/packages/core/src/v3/sessionStreams/index.ts",
+        "../repo/packages/core/src/v3/sessionStreams/types.ts",
+        "../repo/packages/core/src/v3/sessionStreams/channels.ts",
+        "../repo/packages/core/src/v3/sessionStreams/chatSnapshot.ts",
+        "../repo/packages/core/src/v3/sessionStreams/router.ts",
+        "../repo/packages/core/src/v3/session-streams-api.ts",
+        "../repo/packages/core/src/v3/signals/noopManager.ts",
+        "../repo/packages/core/src/v3/signals/index.ts",
+        "../repo/packages/core/src/v3/isomorphic/deploymentVersions.ts",
+        "../repo/packages/core/src/v3/signals/types.ts",
+        "../repo/packages/core/src/v3/signals-api.ts",
+        "../repo/packages/core/src/v3/waitpoints/index.ts",
+        "../repo/packages/core/src/v3/resource-catalog/noopResourceCatalog.ts",
+        "../repo/packages/core/src/v3/resource-catalog/index.ts",
+        "../repo/packages/core/src/v3/resource-catalog-api.ts",
+        "../repo/packages/core/src/v3/types/idempotencyKeys.ts",
+        "../repo/packages/core/src/v3/types/jsonSchema.ts",
+        "../repo/packages/core/src/v3/types/queues.ts",
+        "../repo/packages/core/src/v3/types/tasks.ts",
+        "../repo/packages/core/src/v3/types/schemas.ts",
+        "../repo/packages/core/src/v3/types/tools.ts",
+        "../repo/packages/core/src/v3/types/utils.ts",
+        "../repo/packages/core/src/v3/types/webhooks.ts",
+        "../repo/packages/core/src/v3/types/chatEvents.ts",
+        "../repo/packages/core/src/v3/types/index.ts",
+        "../repo/packages/core/src/v3/apiKeys.ts",
+        "../repo/packages/core/src/v3/workloadDeploymentToken.ts",
+        "../repo/packages/core/src/v3/idempotency-key-catalog/inMemoryIdempotencyKeyCatalog.ts",
+        "../repo/packages/core/src/v3/idempotency-key-catalog/index.ts",
+        "../repo/packages/core/src/v3/idempotency-key-catalog-api.ts",
+        "../repo/packages/core/src/v3/idempotencyKeys.ts",
+        "../repo/packages/core/src/v3/tryCatch.ts",
+        "../repo/packages/core/src/v3/utils/durations.ts",
+        "../repo/packages/core/src/eventFilterMatches.ts",
+        "../repo/packages/core/src/v3/utils/omit.ts",
+        "../repo/packages/core/src/v3/utils/imageRef.ts",
+        "../repo/packages/core/src/v3/utils/interval.ts",
+        "../repo/packages/core/src/v3/config.ts",
+        "../repo/packages/core/src/v3/index.ts"
+      ]
+    },
+    {
+      "name": "@s2-dev/streamstore",
+      "bytes": 344738,
+      "modules": [
+        "node_modules/@s2-dev/streamstore/dist/esm/generated/core/bodySerializer.gen.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/generated/core/params.gen.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/generated/core/queryKeySerializer.gen.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/generated/core/serverSentEvents.gen.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/generated/core/pathSerializer.gen.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/generated/core/utils.gen.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/generated/core/auth.gen.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/generated/client/utils.gen.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/generated/client/client.gen.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/generated/client/index.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/error.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/lib/base64.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/lib/redacted.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/lib/encryption.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/version.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/lib/stream/runtime.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/generated/client.gen.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/generated/sdk.gen.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/generated/index.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/generated/types.gen.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/utils.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/types.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/internal/mappers.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/lib/queue.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/lib/result.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/lib/stream/caught-up-tracker.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/lib/stream/types.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/lib/retry.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/lib/event-stream.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/generated/proto/s2.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/lib/stream/transport/proto.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/lib/stream/transport/fetch/shared.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/lib/stream/transport/fetch/index.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/lib/stream/transport/s2s/framing.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/lib/stream/transport/s2s/compression.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/lib/stream/transport/s2s/pool.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/lib/stream/transport/s2s/index.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/lib/stream/factory.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/stream.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/internal/case-transform.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/internal/provisioning.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/lib/paginate.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/streams.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/basin.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/endpoints.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/common.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/accessTokens.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/basins.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/locations.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/metrics.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/s2.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/batch-transform.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/producer.js",
+        "node_modules/@s2-dev/streamstore/dist/esm/index.js"
+      ]
+    },
+    {
+      "name": "@opentelemetry/semantic-conventions",
+      "bytes": 340777,
+      "modules": [
+        "node_modules/@opentelemetry/semantic-conventions/dist/internal/utils.mjs",
+        "node_modules/@opentelemetry/semantic-conventions/dist/trace/SemanticAttributes.mjs",
+        "node_modules/@opentelemetry/semantic-conventions/dist/resource/SemanticResourceAttributes.mjs",
+        "node_modules/@opentelemetry/semantic-conventions/dist/stable_attributes.mjs",
+        "node_modules/@opentelemetry/semantic-conventions/dist/stable_metrics.mjs",
+        "node_modules/@opentelemetry/semantic-conventions/dist/stable_events.mjs",
+        "node_modules/@opentelemetry/semantic-conventions/dist/index.mjs"
+      ]
+    },
+    {
+      "name": "jose",
+      "bytes": 140776,
+      "modules": [
+        "node_modules/jose/dist/browser/runtime/webcrypto.js",
+        "node_modules/jose/dist/browser/runtime/digest.js",
+        "node_modules/jose/dist/browser/lib/buffer_utils.js",
+        "node_modules/jose/dist/browser/runtime/base64url.js",
+        "node_modules/jose/dist/browser/util/errors.js",
+        "node_modules/jose/dist/browser/runtime/random.js",
+        "node_modules/jose/dist/browser/lib/iv.js",
+        "node_modules/jose/dist/browser/lib/check_iv_length.js",
+        "node_modules/jose/dist/browser/runtime/check_cek_length.js",
+        "node_modules/jose/dist/browser/runtime/timing_safe_equal.js",
+        "node_modules/jose/dist/browser/lib/crypto_key.js",
+        "node_modules/jose/dist/browser/lib/invalid_key_input.js",
+        "node_modules/jose/dist/browser/runtime/is_key_like.js",
+        "node_modules/jose/dist/browser/runtime/decrypt.js",
+        "node_modules/jose/dist/browser/lib/is_disjoint.js",
+        "node_modules/jose/dist/browser/lib/is_object.js",
+        "node_modules/jose/dist/browser/runtime/bogus.js",
+        "node_modules/jose/dist/browser/runtime/aeskw.js",
+        "node_modules/jose/dist/browser/runtime/ecdhes.js",
+        "node_modules/jose/dist/browser/lib/check_p2s.js",
+        "node_modules/jose/dist/browser/runtime/pbes2kw.js",
+        "node_modules/jose/dist/browser/runtime/subtle_rsaes.js",
+        "node_modules/jose/dist/browser/runtime/check_key_length.js",
+        "node_modules/jose/dist/browser/runtime/rsaes.js",
+        "node_modules/jose/dist/browser/lib/is_jwk.js",
+        "node_modules/jose/dist/browser/runtime/jwk_to_key.js",
+        "node_modules/jose/dist/browser/runtime/normalize_key.js",
+        "node_modules/jose/dist/browser/lib/cek.js",
+        "node_modules/jose/dist/browser/lib/format_pem.js",
+        "node_modules/jose/dist/browser/runtime/asn1.js",
+        "node_modules/jose/dist/browser/key/import.js",
+        "node_modules/jose/dist/browser/lib/check_key_type.js",
+        "node_modules/jose/dist/browser/runtime/encrypt.js",
+        "node_modules/jose/dist/browser/lib/aesgcmkw.js",
+        "node_modules/jose/dist/browser/lib/decrypt_key_management.js",
+        "node_modules/jose/dist/browser/lib/validate_crit.js",
+        "node_modules/jose/dist/browser/lib/validate_algorithms.js",
+        "node_modules/jose/dist/browser/jwe/flattened/decrypt.js",
+        "node_modules/jose/dist/browser/jwe/compact/decrypt.js",
+        "node_modules/jose/dist/browser/jwe/general/decrypt.js",
+        "node_modules/jose/dist/browser/lib/private_symbols.js",
+        "node_modules/jose/dist/browser/runtime/key_to_jwk.js",
+        "node_modules/jose/dist/browser/key/export.js",
+        "node_modules/jose/dist/browser/lib/encrypt_key_management.js",
+        "node_modules/jose/dist/browser/jwe/flattened/encrypt.js",
+        "node_modules/jose/dist/browser/jwe/general/encrypt.js",
+        "node_modules/jose/dist/browser/runtime/subtle_dsa.js",
+        "node_modules/jose/dist/browser/runtime/get_sign_verify_key.js",
+        "node_modules/jose/dist/browser/runtime/verify.js",
+        "node_modules/jose/dist/browser/jws/flattened/verify.js",
+        "node_modules/jose/dist/browser/jws/compact/verify.js",
+        "node_modules/jose/dist/browser/jws/general/verify.js",
+        "node_modules/jose/dist/browser/lib/epoch.js",
+        "node_modules/jose/dist/browser/lib/secs.js",
+        "node_modules/jose/dist/browser/lib/jwt_claims_set.js",
+        "node_modules/jose/dist/browser/jwt/verify.js",
+        "node_modules/jose/dist/browser/jwt/decrypt.js",
+        "node_modules/jose/dist/browser/jwe/compact/encrypt.js",
+        "node_modules/jose/dist/browser/runtime/sign.js",
+        "node_modules/jose/dist/browser/jws/flattened/sign.js",
+        "node_modules/jose/dist/browser/jws/compact/sign.js",
+        "node_modules/jose/dist/browser/jws/general/sign.js",
+        "node_modules/jose/dist/browser/jwt/produce.js",
+        "node_modules/jose/dist/browser/jwt/sign.js",
+        "node_modules/jose/dist/browser/jwt/encrypt.js",
+        "node_modules/jose/dist/browser/jwk/thumbprint.js",
+        "node_modules/jose/dist/browser/jwk/embedded.js",
+        "node_modules/jose/dist/browser/jwks/local.js",
+        "node_modules/jose/dist/browser/runtime/fetch_jwks.js",
+        "node_modules/jose/dist/browser/jwks/remote.js",
+        "node_modules/jose/dist/browser/jwt/unsecured.js",
+        "node_modules/jose/dist/browser/util/base64url.js",
+        "node_modules/jose/dist/browser/util/decode_protected_header.js",
+        "node_modules/jose/dist/browser/util/decode_jwt.js",
+        "node_modules/jose/dist/browser/runtime/generate.js",
+        "node_modules/jose/dist/browser/key/generate_key_pair.js",
+        "node_modules/jose/dist/browser/key/generate_secret.js",
+        "node_modules/jose/dist/browser/runtime/runtime.js",
+        "node_modules/jose/dist/browser/util/runtime.js",
+        "node_modules/jose/dist/browser/index.js"
+      ]
+    },
+    {
+      "name": "@protobuf-ts/runtime",
+      "bytes": 124921,
+      "modules": [
+        "node_modules/@protobuf-ts/runtime/build/es2015/json-typings.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/base64.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/protobufjs-utf8.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/binary-format-contract.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/goog-varint.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/pb-long.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/binary-reader.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/assert.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/binary-writer.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/json-format-contract.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/message-type-contract.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/lower-camel-case.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/reflection-info.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/oneof.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/reflection-type-check.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/reflection-long-convert.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/reflection-json-reader.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/reflection-json-writer.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/reflection-scalar-default.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/reflection-binary-reader.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/reflection-binary-writer.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/reflection-create.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/reflection-merge-partial.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/reflection-equals.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/message-type.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/reflection-contains-message-type.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/enum-object.js",
+        "node_modules/@protobuf-ts/runtime/build/es2015/index.js"
+      ]
+    },
+    {
+      "name": "@electric-sql/client",
+      "bytes": 74312,
+      "modules": [
+        "node_modules/@electric-sql/client/dist/index.mjs"
+      ]
+    },
+    {
+      "name": "@opentelemetry/api",
+      "bytes": 59721,
+      "modules": [
+        "node_modules/@opentelemetry/api/build/esm/version.js",
+        "node_modules/@opentelemetry/api/build/esm/internal/semver.js",
+        "node_modules/@opentelemetry/api/build/esm/internal/global-utils.js",
+        "node_modules/@opentelemetry/api/build/esm/diag/ComponentLogger.js",
+        "node_modules/@opentelemetry/api/build/esm/diag/types.js",
+        "node_modules/@opentelemetry/api/build/esm/diag/internal/logLevelLogger.js",
+        "node_modules/@opentelemetry/api/build/esm/api/diag.js",
+        "node_modules/@opentelemetry/api/build/esm/baggage/internal/baggage-impl.js",
+        "node_modules/@opentelemetry/api/build/esm/baggage/internal/symbol.js",
+        "node_modules/@opentelemetry/api/build/esm/baggage/utils.js",
+        "node_modules/@opentelemetry/api/build/esm/context/context.js",
+        "node_modules/@opentelemetry/api/build/esm/diag/consoleLogger.js",
+        "node_modules/@opentelemetry/api/build/esm/metrics/NoopMeter.js",
+        "node_modules/@opentelemetry/api/build/esm/metrics/Metric.js",
+        "node_modules/@opentelemetry/api/build/esm/propagation/TextMapPropagator.js",
+        "node_modules/@opentelemetry/api/build/esm/context/NoopContextManager.js",
+        "node_modules/@opentelemetry/api/build/esm/api/context.js",
+        "node_modules/@opentelemetry/api/build/esm/trace/trace_flags.js",
+        "node_modules/@opentelemetry/api/build/esm/trace/invalid-span-constants.js",
+        "node_modules/@opentelemetry/api/build/esm/trace/NonRecordingSpan.js",
+        "node_modules/@opentelemetry/api/build/esm/trace/context-utils.js",
+        "node_modules/@opentelemetry/api/build/esm/trace/spancontext-utils.js",
+        "node_modules/@opentelemetry/api/build/esm/trace/NoopTracer.js",
+        "node_modules/@opentelemetry/api/build/esm/trace/ProxyTracer.js",
+        "node_modules/@opentelemetry/api/build/esm/trace/NoopTracerProvider.js",
+        "node_modules/@opentelemetry/api/build/esm/trace/ProxyTracerProvider.js",
+        "node_modules/@opentelemetry/api/build/esm/trace/SamplingResult.js",
+        "node_modules/@opentelemetry/api/build/esm/trace/span_kind.js",
+        "node_modules/@opentelemetry/api/build/esm/trace/status.js",
+        "node_modules/@opentelemetry/api/build/esm/trace/internal/tracestate-validators.js",
+        "node_modules/@opentelemetry/api/build/esm/trace/internal/tracestate-impl.js",
+        "node_modules/@opentelemetry/api/build/esm/trace/internal/utils.js",
+        "node_modules/@opentelemetry/api/build/esm/context-api.js",
+        "node_modules/@opentelemetry/api/build/esm/diag-api.js",
+        "node_modules/@opentelemetry/api/build/esm/metrics/NoopMeterProvider.js",
+        "node_modules/@opentelemetry/api/build/esm/api/metrics.js",
+        "node_modules/@opentelemetry/api/build/esm/metrics-api.js",
+        "node_modules/@opentelemetry/api/build/esm/propagation/NoopTextMapPropagator.js",
+        "node_modules/@opentelemetry/api/build/esm/baggage/context-helpers.js",
+        "node_modules/@opentelemetry/api/build/esm/api/propagation.js",
+        "node_modules/@opentelemetry/api/build/esm/propagation-api.js",
+        "node_modules/@opentelemetry/api/build/esm/api/trace.js",
+        "node_modules/@opentelemetry/api/build/esm/trace-api.js",
+        "node_modules/@opentelemetry/api/build/esm/index.js"
+      ]
+    },
+    {
+      "name": "@opentelemetry/core",
+      "bytes": 50742,
+      "modules": [
+        "node_modules/@opentelemetry/core/build/esm/trace/suppress-tracing.js",
+        "node_modules/@opentelemetry/core/build/esm/baggage/constants.js",
+        "node_modules/@opentelemetry/core/build/esm/baggage/utils.js",
+        "node_modules/@opentelemetry/core/build/esm/baggage/propagation/W3CBaggagePropagator.js",
+        "node_modules/@opentelemetry/core/build/esm/common/anchored-clock.js",
+        "node_modules/@opentelemetry/core/build/esm/common/attributes.js",
+        "node_modules/@opentelemetry/core/build/esm/common/logging-error-handler.js",
+        "node_modules/@opentelemetry/core/build/esm/common/global-error-handler.js",
+        "node_modules/@opentelemetry/core/build/esm/platform/browser/environment.js",
+        "node_modules/@opentelemetry/core/build/esm/common/globalThis.js",
+        "node_modules/@opentelemetry/core/build/esm/version.js",
+        "node_modules/@opentelemetry/core/build/esm/semconv.js",
+        "node_modules/@opentelemetry/core/build/esm/platform/browser/sdk-info.js",
+        "node_modules/@opentelemetry/core/build/esm/platform/browser/index.js",
+        "node_modules/@opentelemetry/core/build/esm/common/time.js",
+        "node_modules/@opentelemetry/core/build/esm/common/timer-util.js",
+        "node_modules/@opentelemetry/core/build/esm/ExportResult.js",
+        "node_modules/@opentelemetry/core/build/esm/propagation/composite.js",
+        "node_modules/@opentelemetry/core/build/esm/internal/validators.js",
+        "node_modules/@opentelemetry/core/build/esm/trace/TraceState.js",
+        "node_modules/@opentelemetry/core/build/esm/trace/W3CTraceContextPropagator.js",
+        "node_modules/@opentelemetry/core/build/esm/trace/rpc-metadata.js",
+        "node_modules/@opentelemetry/core/build/esm/utils/lodash.merge.js",
+        "node_modules/@opentelemetry/core/build/esm/utils/merge.js",
+        "node_modules/@opentelemetry/core/build/esm/utils/timeout.js",
+        "node_modules/@opentelemetry/core/build/esm/utils/url.js",
+        "node_modules/@opentelemetry/core/build/esm/utils/promise.js",
+        "node_modules/@opentelemetry/core/build/esm/utils/callback.js",
+        "node_modules/@opentelemetry/core/build/esm/utils/configuration.js",
+        "node_modules/@opentelemetry/core/build/esm/internal/exporter.js",
+        "node_modules/@opentelemetry/core/build/esm/index.js"
+      ]
+    },
+    {
+      "name": "humanize-duration",
+      "bytes": 46953,
+      "modules": [
+        "node_modules/humanize-duration/humanize-duration.js"
+      ]
+    },
+    {
+      "name": "zod-validation-error",
+      "bytes": 21010,
+      "modules": [
+        "node_modules/zod-validation-error/v4/index.mjs"
+      ]
+    },
+    {
+      "name": "@google-cloud/precise-date",
+      "bytes": 19742,
+      "modules": [
+        "node_modules/@google-cloud/precise-date/build/src/index.js"
+      ]
+    },
+    {
+      "name": "@jsonhero/path",
+      "bytes": 18225,
+      "modules": [
+        "node_modules/@jsonhero/path/lib/path/query-result.js",
+        "node_modules/@jsonhero/path/lib/path/simple-key-path-component.js",
+        "node_modules/@jsonhero/path/lib/path/wildcard-path-component.js",
+        "node_modules/@jsonhero/path/lib/path/start-path-component.js",
+        "node_modules/@jsonhero/path/lib/path/slice-path-component.js",
+        "node_modules/@jsonhero/path/lib/path/path-builder.js",
+        "node_modules/@jsonhero/path/lib/index.js"
+      ]
+    },
+    {
+      "name": "eventsource",
+      "bytes": 14842,
+      "modules": [
+        "node_modules/eventsource/dist/index.js"
+      ]
+    },
+    {
+      "name": "debug",
+      "bytes": 13018,
+      "modules": [
+        "node_modules/debug/src/common.js",
+        "node_modules/debug/src/browser.js"
+      ]
+    },
+    {
+      "name": "eventsource-parser",
+      "bytes": 8627,
+      "modules": [
+        "node_modules/eventsource-parser/dist/index.js",
+        "node_modules/eventsource-parser/dist/stream.js"
+      ]
+    },
+    {
+      "name": "@opentelemetry/api-logs",
+      "bytes": 8493,
+      "modules": [
+        "node_modules/@opentelemetry/api-logs/build/esm/types/LogRecord.js",
+        "node_modules/@opentelemetry/api-logs/build/esm/NoopLogger.js",
+        "node_modules/@opentelemetry/api-logs/build/esm/internal/global-utils.js",
+        "node_modules/@opentelemetry/api-logs/build/esm/NoopLoggerProvider.js",
+        "node_modules/@opentelemetry/api-logs/build/esm/ProxyLogger.js",
+        "node_modules/@opentelemetry/api-logs/build/esm/ProxyLoggerProvider.js",
+        "node_modules/@opentelemetry/api-logs/build/esm/api/logs.js",
+        "node_modules/@opentelemetry/api-logs/build/esm/index.js"
+      ]
+    },
+    {
+      "name": "@microsoft/fetch-event-source",
+      "bytes": 7758,
+      "modules": [
+        "node_modules/@microsoft/fetch-event-source/lib/esm/parse.js",
+        "node_modules/@microsoft/fetch-event-source/lib/esm/fetch.js",
+        "node_modules/@microsoft/fetch-event-source/lib/esm/index.js"
+      ]
+    },
+    {
+      "name": "std-env",
+      "bytes": 3712,
+      "modules": [
+        "node_modules/std-env/dist/index.mjs"
+      ]
+    },
+    {
+      "name": "ms",
+      "bytes": 3024,
+      "modules": [
+        "node_modules/ms/index.js"
+      ]
+    },
+    {
+      "name": "@bugsnag/cuid",
+      "bytes": 2920,
+      "modules": [
+        "node_modules/@bugsnag/cuid/lib/pad.mjs",
+        "node_modules/@bugsnag/cuid/lib/fingerprint.browser.mjs",
+        "node_modules/@bugsnag/cuid/lib/is-cuid.mjs",
+        "node_modules/@bugsnag/cuid/lib/cuid.mjs",
+        "node_modules/@bugsnag/cuid/index.esm.mjs"
+      ]
+    },
+    {
+      "name": "dequal",
+      "bytes": 1910,
+      "modules": [
+        "node_modules/dequal/dist/index.mjs"
+      ]
+    },
+    {
+      "name": "nanoid",
+      "bytes": 1214,
+      "modules": [
+        "node_modules/nanoid/url-alphabet/index.js",
+        "node_modules/nanoid/index.browser.js"
+      ]
+    },
+    {
+      "name": "uncrypto",
+      "bytes": 348,
+      "modules": [
+        "node_modules/uncrypto/dist/crypto.web.mjs"
+      ]
+    }
+  ],
+  "globalCandidates": [
+    {
+      "path": "node_modules/zod/v4/core/to-json-schema.js",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "node_modules/zod/v4/core/json-schema-processors.js",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "node_modules/zod/v4/core/json-schema-generator.js",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "../repo/packages/core/src/v3/schemas/executionPolicy.ts",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "node_modules/std-env/dist/index.mjs",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "../repo/packages/core/src/v3/runEngineWorker/runTokenRefresh.ts",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "../repo/packages/core/src/v3/schemas/messages.ts",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "../repo/packages/core/src/v3/taskContext/index.ts",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "../repo/packages/core/src/v3/imports/superjson.ts",
+      "references": [
+        "Buffer"
+      ]
+    },
+    {
+      "path": "node_modules/@opentelemetry/api/build/esm/api/propagation.js",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "node_modules/@opentelemetry/semantic-conventions/dist/trace/SemanticAttributes.mjs",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "node_modules/@opentelemetry/semantic-conventions/dist/resource/SemanticResourceAttributes.mjs",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "node_modules/@opentelemetry/semantic-conventions/dist/stable_attributes.mjs",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "node_modules/@opentelemetry/semantic-conventions/dist/stable_metrics.mjs",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "node_modules/@opentelemetry/core/build/esm/semconv.js",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "node_modules/@opentelemetry/core/build/esm/common/time.js",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "node_modules/eventsource/dist/index.js",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "../repo/packages/core/src/v3/utils/flattenAttributes.ts",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "../repo/packages/core/src/v3/streams/asyncIterableStream.ts",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "../repo/packages/core/src/v3/utils/ioSerialization.ts",
+      "references": [
+        "Buffer"
+      ]
+    },
+    {
+      "path": "../repo/packages/core/src/v3/apiClient/stream.ts",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "../repo/packages/core/src/v3/apiClient/getBranch.ts",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "../repo/packages/core/src/v3/realtimeStreams/types.ts",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "node_modules/@s2-dev/streamstore/dist/esm/lib/stream/runtime.js",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "node_modules/debug/src/browser.js",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "node_modules/@s2-dev/streamstore/dist/esm/lib/retry.js",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "node_modules/@protobuf-ts/runtime/build/es2015/goog-varint.js",
+      "references": [
+        "Buffer"
+      ]
+    },
+    {
+      "path": "node_modules/@s2-dev/streamstore/dist/esm/lib/stream/transport/s2s/index.js",
+      "references": [
+        "process",
+        "Buffer"
+      ]
+    },
+    {
+      "path": "node_modules/@s2-dev/streamstore/dist/esm/common.js",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "../repo/packages/core/src/v3/realtimeStreams/streamsWriterV2.ts",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "../repo/packages/core/src/v3/types/tasks.ts",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "../repo/packages/core/src/v3/idempotency-key-catalog/inMemoryIdempotencyKeyCatalog.ts",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "../repo/packages/core/src/v3/idempotencyKeys.ts",
+      "references": [
+        "process"
+      ]
+    },
+    {
+      "path": "../repo/packages/core/src/v3/config.ts",
+      "references": [
+        "process"
+      ]
+    }
+  ]
+}

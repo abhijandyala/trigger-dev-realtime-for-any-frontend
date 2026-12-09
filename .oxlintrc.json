@@ -1,0 +1,19 @@
+{
+  "categories": { "correctness": "error" },
+  "plugins": ["typescript", "import"],
+  "ignorePatterns": ["dist/**", "node_modules/**"],
+  "rules": {
+    "no-unused-vars": [
+      "error",
+      {
+        "args": "none",
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_",
+        "ignoreRestSiblings": true
+      }
+    ],
+    "typescript/consistent-type-imports": "error",
+    "import/no-duplicates": "error",
+    "no-unused-expressions": "error"
+  }
+}
