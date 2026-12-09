@@ -3,6 +3,7 @@ import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createRealtimeClient } from "../src/index.js";
 import { throttle } from "../src/throttle.js";
+import { makeIdempotencyKey } from "@trigger.dev/core/v3";
 
 const cleanups: (() => void | Promise<void>)[] = [];
 afterEach(async () => {
@@ -52,6 +53,55 @@ function shape(response: ServerResponse) {
 }
 
 describe("stream SSE", () => {
+  it("delivers onPart-only streams without an iterator backlog", async () => {
+    const baseURL = await serve((_request, response) => {
+      response.writeHead(200, { "content-type": "text/event-stream" });
+      for (let i = 0; i < 2048; i++) event(response, String(i), i);
+      response.end();
+    });
+    const parts: number[] = [];
+    await new Promise<void>((resolve, reject) => {
+      createRealtimeClient({ accessToken: "public", baseURL }).subscribeToStream<number>(
+        "run_1",
+        "text",
+        {
+          throttleInMs: 0,
+          onPart: (part) => {
+            parts.push(part);
+          },
+          onComplete: resolve,
+          onError: reject,
+        }
+      );
+    });
+    expect(parts).toEqual(Array.from({ length: 2048 }, (_, i) => i));
+  });
+
+  it("keeps callback snapshots independent as history grows", async () => {
+    const baseURL = await serve((_request, response) => {
+      response.writeHead(200, { "content-type": "text/event-stream" });
+      event(response, "0", "first");
+      event(response, "1", "second");
+      response.end();
+    });
+    const snapshots: (readonly string[])[] = [];
+    await new Promise<void>((resolve, reject) => {
+      createRealtimeClient({ accessToken: "public", baseURL }).subscribeToStream<string>(
+        "run_1",
+        "text",
+        {
+          onUpdate: (parts) => {
+            snapshots.push(parts);
+          },
+          onComplete: resolve,
+          onError: reject,
+        }
+      );
+    });
+    expect(snapshots).toEqual([["first"], ["first", "second"]]);
+    expect(snapshots[0]).not.toBe(snapshots[1]);
+  });
+
   it.each(["v1", "v2"])(
     "replays existing %s parts and resumes after a forced socket drop",
     async (version) => {
@@ -97,7 +147,9 @@ describe("stream SSE", () => {
       const subscription = createRealtimeClient({
         accessToken: "public",
         baseURL,
-      }).subscribeToStream<string>("run_1", "text", {
+      }).subscribeToStream<string>("run_1",
+        "text",
+        {
         timeoutInSeconds: 30,
         onComplete,
         onPart(part) {
@@ -305,7 +357,7 @@ describe("public trigger tokens", () => {
       payload: '{"json":{"name":"Ada"}}',
       options: {
         payloadType: "application/super+json",
-        idempotencyKey: "submission_1",
+        idempotencyKey: await makeIdempotencyKey("submission_1"),
         queue: { name: "browser" },
         tags: ["user:1"],
         lockToVersion: "v1",
@@ -313,6 +365,26 @@ describe("public trigger tokens", () => {
     });
     expect(updates).toHaveLength(1);
   });
+
+  it.each(["submission_1", "café/你好", "a".repeat(64), "", undefined])(
+    "normalizes idempotency key %s like core outside a task",
+    async (key) => {
+      let sent: { options: { idempotencyKey?: string } } | undefined;
+      const baseURL = await serve((request, response) => {
+        let text = "";
+        request.on("data", (chunk) => {
+          text += chunk;
+        });
+        request.on("end", () => {
+          sent = JSON.parse(text);
+          response.end('{"id":"run_1"}');
+        });
+      });
+      const client = createRealtimeClient({ accessToken: "trigger", baseURL });
+      await client.triggerTask("progress", {}, key === undefined ? {} : { idempotencyKey: key });
+      expect(sent!.options.idempotencyKey).toBe(await makeIdempotencyKey(key));
+    }
+  );
 
   it("returns a run id without requiring a read token for trigger-only use", async () => {
     const baseURL = await serve((_request, response) => {

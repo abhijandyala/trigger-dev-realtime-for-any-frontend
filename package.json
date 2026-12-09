@@ -8,7 +8,7 @@
     "README.md",
     "DESIGN.md",
     "LICENSE",
-    "docs"
+    "docs/realtime"
   ],
   "type": "module",
   "sideEffects": false,

@@ -7,8 +7,8 @@ This is an independent package, outside the `@trigger.dev` scope.
 [Trigger.dev #1507](https://github.com/triggerdotdev/trigger.dev/issues/1507)
 asks for realtime outside React.
 [#4711](https://github.com/triggerdotdev/trigger.dev/issues/4711) describes a
-SvelteKit browser build failure. This project starts with a transport that can
-pass a strict browser bundle check.
+SvelteKit browser build failure. This package provides typed realtime
+subscriptions and public-token triggering for vanilla JavaScript, Svelte and Vue.
 
 Browser-safe transport, token refresh, run/tag/batch subscriptions, resumable
 streams, public-token task triggering, Svelte 5 and Vue adapters, runnable
@@ -17,7 +17,8 @@ SvelteKit and vanilla HTML examples, and CI size budgets are included.
 ## Setup
 
 Use Node.js 22+ for development. The runtime needs browser `fetch`, `Headers`,
-`URL`, `ReadableStream` and `AbortSignal` APIs.
+`URL`, `ReadableStream` and `AbortSignal` APIs. String idempotency keys also
+require Web Crypto (`crypto.subtle`) in a secure context (HTTPS or localhost).
 
 ```sh
 npm ci
@@ -231,6 +232,9 @@ console.log(handle.id, handle.publicAccessToken);
 same string/SuperJSON payload packets as the React trigger hook. Its browser
 options are `idempotencyKey` (explicit string), `queue`, `version`, `delay`, `ttl`,
 `tags`, `maxAttempts`, `metadata`, `maxDuration` and `signal`.
+Idempotency strings use the same SHA-256 normalization as the SDK and React hook
+outside a task, so the same key deduplicates across clients. Like core,
+64-character strings pass through as prehashed keys and empty strings are omitted.
 A POST is never retried after a network error, since it may have started a run.
 An explicit 401/403 permits one configured token refresh.
 

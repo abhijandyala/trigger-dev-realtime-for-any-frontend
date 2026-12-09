@@ -35,6 +35,11 @@ export type {
 } from "./subscription.js";
 export type { TaskRunShape, RealtimeRunSkipColumns } from "@trigger.dev/core/v3";
 
+// Mirror @trigger.dev/core 4.9.0. Update these when the core peer floor moves.
+const TRIGGER_VERSION = "4.9.0";
+const ELECTRIC_VERSION = "1.0.0-beta.1";
+const API_VERSION = "2025-07-16";
+
 export interface RealtimeClientOptions {
   /** A scoped public token minted by your server, never a secret API key. */
   accessToken: string;
@@ -59,7 +64,11 @@ export type {
   RunWithStreamsResult,
 } from "./runWithStreams.js";
 
-/** Browser subset of trigger options. Idempotency keys are explicit strings. */
+/**
+ * Browser subset of trigger options. String idempotency keys are SHA-256 hashed
+ * like core outside a task; 64-character keys are treated as already hashed.
+ * Hashing requires Web Crypto in a secure context (HTTPS or localhost).
+ */
 export type BrowserTriggerOptions = Pick<
   TriggerOptions,
   "delay" | "ttl" | "tags" | "maxAttempts" | "metadata" | "maxDuration" | "version" | "queue"
@@ -153,9 +162,9 @@ export function createRealtimeClient(options: RealtimeClientOptions): RealtimeCl
       const headers = new Headers({
         ...Object.fromEntries(new Headers(init.headers)),
         Authorization: `Bearer ${token}`,
-        "trigger-version": "4.9.0",
-        "x-trigger-electric-version": "1.0.0-beta.1",
-        "x-trigger-api-version": "2025-07-16",
+        "trigger-version": TRIGGER_VERSION,
+        "x-trigger-electric-version": ELECTRIC_VERSION,
+        "x-trigger-api-version": API_VERSION,
       });
       if (previewBranch) headers.set("x-trigger-branch", previewBranch);
       return fetch(url, { ...init, headers, ...(signal ? { signal } : {}) });
@@ -217,7 +226,13 @@ export function createRealtimeClient(options: RealtimeClientOptions): RealtimeCl
     subscribeToRunWithStreams: (runId, streamOptions = {}) =>
       subscribeToRunWithStreams(client, runId, streamOptions),
     async triggerTask(taskId, payload, triggerOptions = {}) {
-      const { signal, queue, version, ...rest } = triggerOptions;
+      const { signal, queue, version, idempotencyKey, ...rest } = triggerOptions;
+      // Match makeIdempotencyKey, including its prehashed-key and empty-key rules.
+      let key = idempotencyKey || undefined;
+      if (key && key.length !== 64) {
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key));
+        key = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+      }
       const packet =
         payload === undefined
           ? { payloadType: "application/json" }
@@ -236,6 +251,7 @@ export function createRealtimeClient(options: RealtimeClientOptions): RealtimeCl
             payload: packet.payload,
             options: {
               ...rest,
+              ...(key ? { idempotencyKey: key } : {}),
               payloadType: packet.payloadType,
               ...(queue ? { queue: { name: queue } } : {}),
               ...(version ? { lockToVersion: version } : {}),

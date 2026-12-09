@@ -10,7 +10,11 @@ export interface Observer<T> {
 /** Shared lifecycle for the stream and merged feeds. Starts on a microtask. */
 export function managedSubscription<T>(
   options: Observer<T>,
-  pump: (signal: AbortSignal, emit: (value: T) => Promise<void>) => Promise<void>
+  pump: (
+    signal: AbortSignal,
+    emit: (value: T) => Promise<void>,
+    hasConsumers: () => boolean
+  ) => Promise<void>
 ): RealtimeSubscription<T> {
   const controller = new AbortController();
   let closed = false;
@@ -45,14 +49,18 @@ export function managedSubscription<T>(
   queueMicrotask(() => {
     if (options.signal?.aborted) stop();
     if (closed) return;
-    void pump(controller.signal, async (value) => {
-      if (closed) return;
-      await options.onUpdate?.(value);
-      if (closed || !claimed) return;
-      if (queue.length >= 1024) throw new Error("Realtime iterator backlog exceeded 1024 updates");
-      queue.push(value);
-      notify();
-    }).then(
+    void pump(
+      controller.signal,
+      async (value) => {
+        if (closed) return;
+        await options.onUpdate?.(value);
+        if (closed || !claimed) return;
+        if (queue.length >= 1024) throw new Error("Realtime iterator backlog exceeded 1024 updates");
+        queue.push(value);
+        notify();
+      },
+      () => !closed && (!!options.onUpdate || claimed)
+    ).then(
       () => finish(),
       (error: unknown) => {
         if (!closed)

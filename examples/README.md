@@ -99,3 +99,14 @@ SvelteKit production adapter when hosting; adapter-auto is used for local setup.
 
 The examples have been built and typechecked locally. A live Cloud demo needs
 your own credentials; CI does not mint tokens or call paid model APIs.
+Before recording, complete the steps above against a real Cloud project:
+progress over the tag feed, LLM text over `subscribeToStream`, and task creation
+with a public trigger token. Endpoints and headers have only been exercised
+against loopback servers so far.
+
+The pinned 4.9.0 CLI has a critical `tar` audit finding through its development
+dependencies, including `c12`/`giget`. The registry's latest CLI, 4.9.4, was also
+checked in an isolated lockfile and still reports the critical finding, so the
+pin is unchanged. These dependencies are not shipped in the browser library.
+Recheck `npm audit` and CLI releases before publishing; Dependabot can flag
+the examples even though they are private workspaces.

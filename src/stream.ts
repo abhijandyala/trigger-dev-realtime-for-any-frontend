@@ -31,7 +31,7 @@ export function subscribeToStream<T>(request: StreamRequest, options: StreamOpti
   }
   if (options.startIndex !== undefined && !Number.isInteger(options.startIndex))
     throw new Error("startIndex must be an integer");
-  return managedSubscription(options, async (signal, emit) => {
+  return managedSubscription(options, async (signal, emit, hasConsumers) => {
     const parts: T[] = [];
     let cursor = options.startIndex ? String(options.startIndex - 1) : undefined;
     let retries = 0;
@@ -106,7 +106,9 @@ export function subscribeToStream<T>(request: StreamRequest, options: StreamOpti
               await pace();
               await options.onPart?.(record.value as T);
               parts.push(record.value as T);
-              await emit([...parts]);
+              // onPart-only readers avoid quadratic snapshot copying. Observers and
+              // iterators still receive independent snapshots, never the mutable history.
+              if (hasConsumers()) await emit([...parts]);
               if (record.key) {
                 seen.add(record.key);
                 if (seen.size > 5000) seen.delete(seen.values().next().value!);
