@@ -30,7 +30,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit && svelte-check --tsconfig ./tsconfig.json",
-    "test": "npm run build && vitest run",
+    "test": "npm exec --workspace @realtime-example/sveltekit -- svelte-kit sync && npm run build && vitest run",
     "lint": "oxlint .",
     "check:browser": "node scripts/check-browser.mjs",
     "audit:core": "node scripts/audit-core.mjs",
